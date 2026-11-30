@@ -114,6 +114,8 @@ export interface DOMElementContext {
   role?: string;
   innerText?: string;
   isTopNav?: boolean;
+  /** ADR-043: nó do rodapé da aplicação (`footer`/`.rodape` ou faixa baixa de até 16px na borda inferior) */
+  isFooter?: boolean;
   isVerticalSidebar?: boolean;
   isDropdownItem?: boolean;
   isModal?: boolean;

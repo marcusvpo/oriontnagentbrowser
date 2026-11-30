@@ -442,13 +442,17 @@ export async function executeRoutineAudit(
   // tela pressuposta como dependência de outra rotina).
   let presupposedRecord: PresupposedRecordOutcome | undefined;
   const presupposedCtx = usesBrowser ? detectPresupposedRecord(internalSteps[0]) : null;
-  if (presupposedCtx) {
-    presupposedRecord = await openPresupposedRecord(client, presupposedCtx);
+  const logPresupposed = (stepNumber: number, cue: string, outcome: PresupposedRecordOutcome) =>
     console.log(
-      presupposedRecord.opened
-        ? `[Registro Pressuposto] ✓ Passo ${presupposedCtx.stepNumber} ("${presupposedCtx.cue}"): ${presupposedRecord.reason} -> ${presupposedRecord.route}`
-        : `[Registro Pressuposto] ⚠ Passo ${presupposedCtx.stepNumber} ("${presupposedCtx.cue}"): nenhum protocolo aberto — ${presupposedRecord.reason}`
+      outcome.opened
+        ? `[Registro Pressuposto] ✓ Passo ${stepNumber} ("${cue}"): ${outcome.reason} -> ${outcome.route}`
+        : `[Registro Pressuposto] ⚠ Passo ${stepNumber} ("${cue}"): nenhum protocolo aberto — ${outcome.reason}`
     );
+  // ADR-043: "acesse **Notas** > **Protocolo** e abra o ato" percorre o caminho no próprio passo; o registro é aberto
+  // antes do passo seguinte (bloco no início do laço de passos).
+  if (presupposedCtx && presupposedCtx.timing !== 'after_navigation') {
+    presupposedRecord = await openPresupposedRecord(client, presupposedCtx);
+    logPresupposed(presupposedCtx.stepNumber, presupposedCtx.cue, presupposedRecord);
   }
 
   const stepResults: AuditStepResult[] = [];
@@ -677,6 +681,17 @@ export async function executeRoutineAudit(
         status: 'ok'
       });
       continue;
+    }
+
+    // ADR-043: o passo anterior navegou até a listagem e mandou abrir o registro; abre-o agora, só em leitura. O
+    // desfecho fica atribuído a ESTE passo (o primeiro que precisa do registro aberto): regra 6a e alvos da entidade.
+    if (
+      presupposedCtx?.timing === 'after_navigation' &&
+      !presupposedRecord &&
+      originalStep.stepNumber > presupposedCtx.stepNumber
+    ) {
+      presupposedRecord = await openPresupposedRecord(client, { ...presupposedCtx, stepNumber: originalStep.stepNumber });
+      logPresupposed(presupposedCtx.stepNumber, presupposedCtx.cue, presupposedRecord);
     }
 
     // Passo de pré-requisito de perfil (ADR-018): os papéis em negrito não são elementos de tela
@@ -1033,7 +1048,12 @@ export async function executeRoutineAudit(
                 routineTitle: parsed.titulo,
                 stepTexts: parsed.steps.slice(0, 3).map(s => s.rawText),
                 nextStepsText: parsed.steps.filter(s => s.stepNumber > step.stepNumber).slice(0, 3).map(s => s.rawText),
-                allowAgy: (options.visualMode ?? 'live') === 'live'
+                allowAgy: (options.visualMode ?? 'live') === 'live',
+                // ADR-043: com o registro pressuposto aberto, tela citada sem `>` é elemento do registro, não menu
+                entityOpen:
+                  !!presupposedRecord?.opened &&
+                  !openedOnlyUnsavedForm(presupposedRecord, presupposedCtx) &&
+                  step.stepNumber >= presupposedRecord.stepNumber
               }
       };
       if (prior.block?.stepNumber === step.stepNumber) {

@@ -170,7 +170,11 @@ describe('ADR-029 — equivalências canônicas de caminho de menu', () => {
 
   test('toda entrada da tabela explícita aponta para uma cadeia real distinta da documentada', () => {
     for (const eq of EXPLICIT_MENU_EQUIVALENCES) {
-      assert.ok(eq.real.length >= 2);
+      // ADR-043: destino de profundidade 1 só como raiz-folha sem submenu (ex.: "Históricos"), declarado na prova
+      assert.ok(
+        eq.real.length >= 2 || (eq.real.length === 1 && /sem submenu/.test(eq.evidence)),
+        `destino raso sem prova de raiz-folha: ${eq.documented.join(' > ')}`
+      );
       assert.notEqual(eq.documented.join('>'), eq.real.map(s => s.toLowerCase()).join('>'));
       assert.ok(eq.evidence.length > 20, `entrada sem prova: ${eq.documented.join(' > ')}`);
     }

@@ -771,3 +771,27 @@ Passo com `targets.length === 0`, verbo de ação e substantivo de controle: `in
 ### 26.4. Pré-triagem e testes
 * `phase5-hardware-pretriage.ts [--no-sync] [--list-only]`: D-3.8 e V-7.4.3.
 * `fase5-presupposed-record.test.ts` (5), regra 2a em `adr029-menu-canonical-clusters-prefilter.test.ts`, caso Orion Caixa em `screen-catalog-integration.test.ts`.
+
+## 27. Rodada Global de Sanitização Pós-471 (ADR-043)
+
+### 27.1. Protocolo pressuposto após navegação (`presupposed-record.ts`, `executor.ts`)
+* `detectPresupposedRecord` → `timing: 'before_step' | 'after_navigation'`. `after_navigation`: caminho (`>`) ou *"acesse a aba/menu **Protocolos**"* + *abra/localize/selecione o ato|protocolo|escritura|lavratura|registro* (ou *"abra o protocolo ... no menu ... > Protocolo"*); *Novo protocolo* nunca conta.
+* O passo percorre o menu normalmente; `openPresupposedRecord({ ...ctx, stepNumber: passoSeguinte })` roda no início do passo seguinte (desfecho atribuído a ele: regra 6a, `stripPresupposedEntityTargets`, Camadas 2/3 desligadas).
+
+### 27.2. Camada 2 (`menu-implicit-nav.ts`, `menu-path.ts`)
+* `ImplicitScreenNavigation.qualifier` (`aba`, `menu`, `tela`...). `planImplicitScreenNavigation`: `skip` com `qualifier === 'aba'` fora da Home e com `MenuNavigationContext.entityOpen` (registro pressuposto aberto até o passo).
+
+### 27.3. Menu (`menu-canonical.ts`, `chooseMenuItem`)
+* `dropRedundantTail(tail, chain)`: cauda com a chave de folha da tela alcançada é descartada (equivalência canônica e ramo do grafo de rotas).
+* `priorChains` (ADR-025) ignorada quando `resolveCanonicalMenuPath` atual dá outra cadeia viva.
+* Tabela explícita: Importação de arquivos → **Administração > Importações de arquivos**; `Administração > Logs e Histórico*` → raiz-folha **Históricos** (destino de profundidade 1 só com "sem submenu" na prova; `canonicalTarget` aceita raiz-folha).
+* `stripGenericGrouping`: `"Menu de X"` ≡ `X`, só se a forma sem agrupamento resolver na árvore viva.
+* Regra 2, fallback: chave de folha sem os radicais do menu pai (`Abertura de Caixa` ≡ **Abertura**; `Relatório de Caixa` ≡ **Caixa**), irmão único.
+
+### 27.4. Rodapé, Raio-X na Home e Camada 4
+* `isFooterChromeEl` (DOM): `footer, .footer, .rodape, [role="contentinfo"]` ou altura ≤ 16 px com `bottom >= innerHeight - 20`, fora de modal → só candidato com texto visível idêntico; `DOMElementContext.isFooter` + `footerCandidateReason` no `forbiddenCandidateReason`.
+* `isHomeRoute` (`att-screen-advisor.ts`): sem `contexto_catalogo_nivel1` em `#/inicio`/`#/home`.
+* `dataValueBolds` (`menu-landing-coherence.ts`): negrito após *ex.:/por exemplo/como* ou *verbo de escolha + artigo + entidade* (não controle) fica fora dos alvos de coerência; passo com *"tela inicial"* encerra a conferência.
+
+### 27.5. Testes
+* `adr043-sanitizacao-global.test.ts` (21). Total da suíte: 414.

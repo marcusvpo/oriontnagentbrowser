@@ -90,6 +90,19 @@ export interface GuardNode {
   isGlobalSearch?: boolean;
   /** Papel semântico carimbado no DOM (`table_column_header`, `page_heading`...) — ADR-035 */
   semanticRole?: string;
+  /** ADR-043: o nó está no rodapé da aplicação */
+  inFooter?: boolean;
+}
+
+/**
+ * ADR-043 (R-37.1 P3): link/ícone do rodapé só é alvo quando o texto visível é exatamente um alvo citado no passo.
+ * "Clique em **Visualizar**" foi aceito como "Saiba as novidades dessa versão!" (rodapé, 137x11) por title/parcial.
+ */
+export function footerCandidateReason(step: Pick<RoutineStep, 'targets'>, node: Pick<GuardNode, 'name' | 'inFooter'>): string | null {
+  if (!node.inFooter) return null;
+  const name = normalize(node.name ?? '');
+  if (name && (step.targets || []).some(t => normalize(String(t).replace(/\*\*/g, '')) === name)) return null;
+  return `link do rodapé da aplicação ("${String(node.name ?? '').trim().slice(0, 60)}") não corresponde ao alvo citado`;
 }
 
 // ---------------------------------------------------------------------------
@@ -232,6 +245,8 @@ export function forbiddenCandidateReason(
   }
   const navbarReason = isNavbarOnlyTargetForbidden(step, node);
   if (navbarReason) return navbarReason;
+  const footerReason = footerCandidateReason(step, node);
+  if (footerReason) return footerReason;
   return null;
 }
 
@@ -249,7 +264,8 @@ export function forbiddenMeasuredReason(
     placeholder: ctx.placeholder,
     id: ctx.elementId,
     isGlobalSearch: ctx.isGlobalSearch,
-    semanticRole: ctx.semantic?.semanticRole
+    semanticRole: ctx.semantic?.semanticRole,
+    inFooter: ctx.isFooter
   });
   if (single) return single;
   // União de grupo (`tagName: 'group'`): o contexto descreve o 1º membro; os demais vêm em `memberTags`

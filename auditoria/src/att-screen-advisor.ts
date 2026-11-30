@@ -545,6 +545,12 @@ function buildCatalogContextForScreen(
   };
 }
 
+/** Rota da tela inicial do Orion TN (sem tela de rotina aberta). Mesma regra de `isHomeHash` (`menu-path.ts`). */
+export function isHomeRoute(route: string | null | undefined): boolean {
+  const h = String(route ?? '').split('?')[0].replace(/\/+$/, '').toLowerCase();
+  return h === '' || h === '#' || h === '#/inicio' || h === '#/home';
+}
+
 /** Monta o diagnóstico a partir de um inventário já lido (puro; coberto por teste offline). */
 export function buildAttDiagnosis(input: {
   stepNumber: number;
@@ -605,7 +611,9 @@ export function buildAttDiagnosis(input: {
     }
   }
 
-  const catalogContext = useScreenCatalog
+  // ADR-043: a Home (`#/inicio`) compartilha o hash com telas do catálogo (anexava a tela 016, Notas > Orçamento
+  // rápido, a 11 Raio-X lidos na Home); ali não há tela de rotina a contextualizar.
+  const catalogContext = useScreenCatalog && !isHomeRoute(input.inventory.route)
     ? buildCatalogContextForScreen(input.inventory.route, unmatched.length > 0 ? unmatched : targets, input.inventory)
     : undefined;
 

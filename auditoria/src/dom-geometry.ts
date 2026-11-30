@@ -1128,6 +1128,16 @@ export function buildDOMIntrospectionScript(
         return (tag === 'input' || tag === 'textarea') && !!composedClosest(el, 'header, nav, .navbar, #navbar');
       }
 
+      // ADR-043 (R-37.1 P3): rodapé da aplicação ("Saiba as novidades dessa versão!", 137x11 na borda inferior). Só
+      // vale como alvo quando o TEXTO VISÍVEL é exatamente o citado; nunca por title/parcial.
+      function isFooterChromeEl(el) {
+        if (!el || !el.getBoundingClientRect) return false;
+        if (composedClosest(el, 'footer, .footer, .rodape, [role="contentinfo"]')) return true;
+        if (composedClosest(el, '.modal, .modal-dialog, [role="dialog"]')) return false;
+        const r = el.getBoundingClientRect();
+        return r.height > 0 && r.height <= 16 && r.bottom >= (window.innerHeight || 900) - 20;
+      }
+
       const sortByBindingAffinity = (list, cleanText) => {
         if (list.length <= 1) return list;
         const normQ = normCompare(cleanText);
@@ -1187,6 +1197,7 @@ export function buildDOMIntrospectionScript(
         }
         const textOf = n => (n.innerText || n.textContent || '').trim().toLowerCase();
         const valOf = n => (n.getAttribute('value') || n.getAttribute('placeholder') || n.getAttribute('title') || '').trim().toLowerCase();
+        nodes = nodes.filter(n => !isFooterChromeEl(n) || textOf(n) === cleanText);
 
         // 2a. Match exato de texto ou placeholder/value
         const exact = nodes.filter(n => textOf(n) === cleanText || valOf(n) === cleanText);
@@ -1654,6 +1665,7 @@ export function buildDOMIntrospectionScript(
           (cssBox.x < 140 && cssBox.width < 240 && cssBox.y >= 60 && cssBox.height <= 48);
       const isDropdownItem = !isGroup && !!composedClosest(ctxEl, '.dropdown-menu, [role="menu"], [role="listbox"]');
       const isModal = !!composedClosest(ctxEl, '.modal, .modal-dialog, [role="dialog"]');
+      const isFooter = !isGroup && !isModal && isFooterChromeEl(ctxEl);
 
       // ADR-027 + ADR-030: Assinatura Semântica Hierárquica atravessando Open Shadow DOM + bindings Angular
       function extractSemanticSignature(el) {
@@ -1782,6 +1794,7 @@ export function buildDOMIntrospectionScript(
           isVerticalSidebar,
           isDropdownItem,
           isModal,
+          ...(isFooter ? { isFooter: true } : {}),
           iframeOffset: { x: frameOffset.x, y: frameOffset.y },
           neighborBoxes,
           semantic: extractSemanticSignature(ctxEl),

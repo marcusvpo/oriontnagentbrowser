@@ -30,6 +30,13 @@ export interface PresupposedRecordContext {
    * protocolo"); `existing_or_new`: a tela de cadastro/abertura serve, um existente é preferido ("No cadastro do protocolo").
    */
   mode: 'existing' | 'new' | 'existing_or_new';
+  /**
+   * Rodada Global de Sanitização (ADR-043): `before_step` (padrão) abre o registro ANTES do passo pressuposto, que
+   * começa dentro dele ("Na tela do Protocolo aberto, ..."). `after_navigation`: o passo percorre um caminho de menu
+   * até a listagem e manda abrir/localizar o registro ("acesse **Notas** > **Protocolo** e abra o ato"); o caminho é
+   * percorrido e demarcado normalmente e o registro é aberto em leitura antes do passo SEGUINTE.
+   */
+  timing?: 'before_step' | 'after_navigation';
 }
 
 export interface PresupposedRecordOutcome {
@@ -98,20 +105,48 @@ export function stripPresupposedEntityTargets(step: RoutineStep, entity: Presupp
 export const isProtocolRecordHash = (hash: string | null | undefined): boolean =>
   /^#\/protocolo\/(?!aberto\b|consultaTexto\b)[^/?]+/.test(String(hash ?? ''));
 
+/** Registro aberto na listagem alcançada pelo passo: "o ato rejeitado", "a escritura imobiliária", "o protocolo afetado". */
+const RECORD_NOUN = '(?:ato|atos|protocolo|escritura|lavratura|registro)';
+const OPEN_VERB = '(?:abra|abrir|localize|localizar|selecione|selecionar|pesquise|pesquisar)';
 /**
- * Detector PURO: o 1º passo executado no Orion TN pressupõe um protocolo aberto? Passo com caminho de menu
- * (`>`) navega pela árvore (ADR-016) e nunca conta.
+ * Passo que navega até a listagem de protocolos e manda abrir um registro dela (Rodada Global de Sanitização):
+ * - "acesse o menu **Notas** > submenu **Protocolo** e localize o ato rejeitado" (C-GERAL-01/03/07, C-GERAL-06);
+ * - "abra o protocolo afetado no menu **Notas** > **Protocolo**" (C-GERAL-02);
+ * - "No módulo **Notas**, acesse a aba **Protocolos** e abra o protocolo originado..." (R-37.1).
+ * O destino da navegação é uma listagem de protocolos (nunca "Novo protocolo") e o verbo de abertura vem depois dela
+ * (ou o caminho vem depois de "abra o protocolo ... no menu").
+ */
+const NAVIGATE_THEN_OPEN_CUES: RegExp[] = [
+  new RegExp(`((?<!novo )\\bprotocolos?\\b[^.;:]{0,40}?(?:\\be\\b|,|para|depois)\\s+(?:entao\\s+)?${OPEN_VERB}\\s+(?:o|a|os|as|um|uma)\\s+(?:[a-z]+\\s+){0,2}?${RECORD_NOUN}\\b)`),
+  new RegExp(`(${OPEN_VERB}\\s+(?:o|a|um|uma)\\s+${RECORD_NOUN}\\b[^.;:]{0,50}?\\b(?:no|pelo|via|atraves do)\\s+(?:menu|submenu|modulo)\\b[^.;:]*?(?<!novo )\\bprotocolos?\\b)`)
+];
+
+/**
+ * Detector PURO: o 1º passo executado no Orion TN pressupõe um protocolo aberto?
+ * - Sem caminho de menu: locuções que começam dentro do protocolo (`before_step`, ADR-042).
+ * - Com caminho de menu (`>`) ou aba/menu citado até a listagem de protocolos e verbo de abertura do registro:
+ *   `after_navigation` (o caminho é percorrido pela árvore, ADR-016, e o registro é aberto antes do passo seguinte).
+ *   Caminho de criação ("Notas > Protocolo > Novo Protocolo") nunca conta.
  */
 export function detectPresupposedRecord(step: Pick<RoutineStep, 'stepNumber' | 'rawText'> | undefined): PresupposedRecordContext | null {
   if (!step) return null;
   const raw = String(step.rawText ?? '');
-  if (raw.includes('>')) return null;
   const text = strip(raw.replace(/\*\*/g, ''));
+  const navigateThenOpen = (): PresupposedRecordContext | null => {
+    if (/\bnovo protocolo\b/.test(text)) return null;
+    for (const re of NAVIGATE_THEN_OPEN_CUES) {
+      const m = text.match(re);
+      if (m) return { entity: 'protocolo', cue: m[1], stepNumber: step.stepNumber, mode: 'existing', timing: 'after_navigation' };
+    }
+    return null;
+  };
+  if (raw.includes('>')) return navigateThenOpen();
   for (const cue of PROTOCOL_CUES) {
     const m = text.match(cue.re);
-    if (m) return { entity: 'protocolo', cue: m[1], stepNumber: step.stepNumber, mode: cue.mode };
+    if (m) return { entity: 'protocolo', cue: m[1], stepNumber: step.stepNumber, mode: cue.mode, timing: 'before_step' };
   }
-  return null;
+  // Sem `>`, a navegação até a listagem vem por aba/menu citado ("acesse a aba **Protocolos** e abra o protocolo")
+  return /\b(?:acesse|acessar|va|entre|navegue)\b[^.;:]{0,30}\b(?:aba|menu|submenu|modulo|tela)\b/.test(text) ? navigateThenOpen() : null;
 }
 
 /** Prioridade da ação de linha: abrir para edição mostra todos os cards; Consultar é a alternativa. Excluir nunca. */

@@ -61,9 +61,14 @@ describe('Fase 5 — registro pressuposto aberto (protocolo)', () => {
     assert.equal(later.status, 'atualizacao_editorial');
   });
 
-  test('não dispara em caminho de menu, em criação de protocolo nem em citação no meio do passo', () => {
+  test('não dispara em caminho de criação de protocolo nem em citação no meio do passo', () => {
     assert.equal(detectPresupposedRecord(stepOf(1, 'Acesse o menu **Notas > Protocolo > Novo Protocolo**.', ['Notas > Protocolo > Novo Protocolo'])), null);
-    assert.equal(detectPresupposedRecord(stepOf(1, 'Acesse **Notas > Consultas > Protocolos** e localize o protocolo.', ['Notas > Consultas > Protocolos'])), null);
+    assert.equal(detectPresupposedRecord(stepOf(1, 'Acesse o menu **Notas > Protocolos**.', ['Notas > Protocolos'])), null);
+    // ADR-043: caminho até a listagem + "localize o protocolo" agora é `after_navigation` (teste dedicado)
+    assert.equal(
+      detectPresupposedRecord(stepOf(1, 'Acesse **Notas > Consultas > Protocolos** e localize o protocolo.', ['Notas > Consultas > Protocolos']))?.timing,
+      'after_navigation'
+    );
     assert.equal(detectPresupposedRecord(stepOf(2, 'Lance as custas no protocolo e clique em **Calcular**.', ['Calcular'])), null);
     assert.equal(detectPresupposedRecord(undefined), null);
   });

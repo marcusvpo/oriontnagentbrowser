@@ -49,6 +49,35 @@ export function isGenericActionLabel(label: string): boolean {
   return GENERIC_ACTION_LABELS.has(n);
 }
 
+/** Substantivos de controle: "selecione o **campo** X", "clique na **aba** X" citam controle, não registro. */
+const CONTROL_NOUNS =
+  'opcao|opcoes|campo|campos|botao|botoes|aba|abas|guia|menu|submenu|item|icone|checkbox|caixa|card|secao|tela|painel|coluna|filtro|link|lista|grade|modal|janela';
+
+/**
+ * ADR-043 (C-ATOS-01/05): negritos que são VALORES DE DADO (registro de grade, exemplo), não controles da tela:
+ * - precedidos de marcador de exemplo: "(ex.: **Inventário e Partilha**)", "por exemplo **X**", "como **X**";
+ * - precedidos de verbo de escolha + artigo + substantivo de entidade que não é controle:
+ *   "Crie ou selecione a natureza específica **Divórcio Direto S/ Imóvel**", "Localize o protocolo **123**".
+ * Esses valores dependem dos dados do ambiente e não provam nada sobre a tela de pouso.
+ */
+export function dataValueBolds(rawText: string): string[] {
+  const raw = String(rawText ?? '');
+  const out: string[] = [];
+  for (const m of raw.matchAll(/\*\*([^*]+)\*\*/g)) {
+    const before = canonNormalize(raw.slice(Math.max(0, (m.index ?? 0) - 70), m.index ?? 0).replace(/\*\*/g, ''));
+    const isExample = /(?:^|\s)(?:ex|exemplo|por exemplo|como|tais como|e g)\s*$/.test(before);
+    const choice = before.match(
+      /(?:^|\s)(?:selecione|selecionar|escolha|escolher|localize|localizar|crie|criar|pesquise|pesquisar|abra|abrir|edite|editar)\s+(?:o|a|os|as|um|uma)\s+([a-z]+)(?:\s+[a-z]+){0,2}\s*$/
+    );
+    const isChoiceOfRecord = !!choice && !new RegExp(`^(?:${CONTROL_NOUNS})$`).test(choice[1]);
+    if (isExample || isChoiceOfRecord) out.push(m[1].trim());
+  }
+  return out;
+}
+
+/** Passo que declara outra tela ("consulte o painel **Dashboard** na tela inicial") não é verificado na tela de pouso. */
+const OTHER_SCREEN_RE = /\b(?:na|a|da) (?:tela|pagina) inicial\b|\bna home\b/;
+
 /**
  * Alvos em negrito dos próximos `maxSteps` passos (do Orion TN), para a conferência de coerência:
  * - para no primeiro passo com caminho de menu (`>`): a tela muda de novo;
@@ -75,12 +104,15 @@ export function collectNextStepTargets(
       bolds.some(b => b[1].includes('>')) ||
       bolds.some((b, i) => i > 0 && raw.slice((bolds[i - 1].index ?? 0) + bolds[i - 1][0].length, b.index ?? 0).includes('>'));
     if (hasPath) break;
+    // ADR-043 (R-1.5): passo que vive em outra tela (tela inicial) encerra a conferência
+    if (OTHER_SCREEN_RE.test(canonNormalize(raw.replace(/\*\*/g, '')))) break;
     const main = step.targets.slice(0, step.mainTargetCount ?? step.targets.length);
+    const dataValues = new Set(dataValueBolds(raw).map(norm));
     let changesScreen = /\b(aba|guia)\b/i.test(raw.normalize('NFD').replace(/[̀-ͯ]/g, ''));
     for (const t of main) {
       const n = norm(t);
       if (SCREEN_CHANGING_LABELS.has(n)) changesScreen = true;
-      if (t.includes('>') || isGenericActionLabel(t) || exclude.has(n)) continue;
+      if (t.includes('>') || isGenericActionLabel(t) || exclude.has(n) || dataValues.has(n)) continue;
       if (!out.some(o => norm(o) === n)) out.push(t);
     }
     if (changesScreen) break;

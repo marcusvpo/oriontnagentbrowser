@@ -22,6 +22,11 @@ export interface ImplicitScreenNavigation {
   sourceText: string;
   /** Gatilho textual reconhecido (verbo/locução de abertura) */
   trigger: string;
+  /**
+   * Qualificador de tela entre o gatilho e o negrito ("a **aba**", "o **menu**", "a **tela**"), sem acento. ADR-043:
+   * `aba` só é navegação de menu na tela inicial; numa tela já aberta, "acesse a aba **X**" é aba dessa tela.
+   */
+  qualifier?: string;
 }
 
 const strip = (s: string) =>
@@ -35,7 +40,7 @@ const strip = (s: string) =>
  * O negrito deve vir logo depois, admitindo só artigos/qualificadores de tela ("a tela", "o menu", "a opção"...).
  */
 const TRIGGER_RE =
-  /(?:^|[\s.;:,(])(acesse|acessar|abra|abrir|va|ir|entre|navegue|no menu|na tela|no modulo|na opcao|pelo menu|atraves do menu|clique no menu|selecione o menu)\s+(?:(?:em|no|na|para|ate|ao|a|o|pelo|pela|de|do|da)\s+)?(?:(?:tela|menu|modulo|opcao|rotina|funcionalidade|area|aba)\s+(?:de\s+|do\s+|da\s+)?)?$/;
+  /(?:^|[\s.;:,(])(acesse|acessar|abra|abrir|va|ir|entre|navegue|no menu|na tela|no modulo|na opcao|pelo menu|atraves do menu|clique no menu|selecione o menu)\s+(?:(?:em|no|na|para|ate|ao|a|o|pelo|pela|de|do|da)\s+)?(?:(tela|menu|modulo|opcao|rotina|funcionalidade|area|aba)\s+(?:de\s+|do\s+|da\s+)?)?$/;
 
 /** Rótulos que nunca são telas (botões de ação, símbolos, teclas). */
 const NON_SCREEN = new Set([
@@ -75,7 +80,7 @@ export function detectImplicitScreenNavigation(step: Pick<RoutineStep, 'stepNumb
     if (NON_SCREEN.has(strip(label))) continue;
     // Endereço/login do sistema (ex.: "link de acesso do ORION TN") não é tela da árvore de menus
     if (/\b(link|url|endereco|navegador)\b/.test(strip(label)) || /\borion\s*tn\b/.test(strip(label))) continue;
-    return { label, sourceText: m[0], trigger: trig[1] };
+    return { label, sourceText: m[0], trigger: trig[1], ...(trig[2] ? { qualifier: trig[2] } : {}) };
   }
   return null;
 }

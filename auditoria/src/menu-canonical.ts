@@ -172,6 +172,25 @@ export const EXPLICIT_MENU_EQUIVALENCES: ExplicitMenuEquivalence[] = [
     real: ['Configurações', 'Modelos de impressão', 'Etiquetas diversas'],
     evidence: 'único item de etiquetas da árvore real; o submenu legado "Parâmetros" não existe mais em Administração'
   },
+  // ---- ADR-043 (Rodada Global de Sanitização): destinos reais conhecidos que a equivalência genérica escondia ----
+  {
+    documented: ['administracao', 'parametros', 'importacao de arquivos'],
+    real: ['Administração', 'Importações de arquivos'],
+    evidence:
+      'a tela de importação de arquivos é o item "Administração > Importações de arquivos" do catálogo 06.05.02; a equivalência genérica "Parâmetros" -> "Parametrizações" deixava "Importação de arquivos" como aba inexistente (M-58.0)'
+  },
+  {
+    documented: ['notas', 'cadastros auxiliares', 'importacao de arquivos'],
+    real: ['Administração', 'Importações de arquivos'],
+    evidence:
+      'Notas não tem "Cadastros auxiliares"; a tela de importação de arquivos é o item "Administração > Importações de arquivos" do catálogo 06.05.02 (M-58.0, caminho alternativo)'
+  },
+  {
+    documented: ['administracao', 'logs e historico*'],
+    real: ['Históricos'],
+    evidence:
+      'Administração não tem "Logs e Histórico" no 06.05.02; o único destino de histórico da barra é a raiz "Históricos", item de menu sem submenu (R-1.5)'
+  },
   {
     documented: ['administracao', 'parametros'],
     real: ['Configurações', 'Parametrizações'],
@@ -375,6 +394,26 @@ function descendRestAsPath(
 
 const pathText = (segments: string[]) => segments.join(' > ');
 
+/** ADR-043: "Menu de Pagamentos" -> "Pagamentos" (agrupamento genérico do manual legado; o resto do rótulo intacto). */
+export function stripGenericGrouping(segment: string): string {
+  const s = String(segment ?? '');
+  const out = s.replace(/^\s*menu\s+d(?:e|o|a|os|as)\s+/i, '').trim();
+  return out.length > 0 ? out : s;
+}
+
+/**
+ * ADR-043 (M-19.0, M-20.0): segmentos iniciais da cauda com a mesma chave de folha da tela alcançada são a própria
+ * tela ("Firmas > Cadastro > Pessoa jurídica" -> "Administração > Cadastro de Pessoas Jurídicas": a cauda "Pessoa
+ * jurídica" não é aba). Devolve só a cauda que sobra (aba/seção de fato).
+ */
+export function dropRedundantTail(tail: string[], realChain: string[]): string[] {
+  const leaf = realChain[realChain.length - 1] ?? '';
+  const leafK = leafKey(leaf);
+  let i = 0;
+  while (i < tail.length && leafAlternatives(tail[i]).some(a => sameKey(leafKey(a), leafK))) i++;
+  return tail.slice(i);
+}
+
 /**
  * Resolve um caminho documentado contra a árvore real. `null` = sem equivalência comprovável (a rota segue
  * bloqueada com `[ATT]`; nada é adivinhado). A função é determinística e independente da ordem dos itens.
@@ -384,6 +423,36 @@ export function resolveCanonicalMenuPath(documented: string[], items: CanonicalM
   const docNorm = documented.map(canonNormalize);
   const exists = (chain: string[]) => items.some(i => sameChain(i.chain, chain));
   const find = (chain: string[]) => items.find(i => sameChain(i.chain, chain));
+
+  // ADR-043: agrupamento genérico "Menu de X" do manual legado ("Administração > Menu de Pagamentos > Notas") é o
+  // menu "X" da árvore real (Orion Caixa: "Administração > Pagamentos"). Só vale se a forma sem o agrupamento
+  // resolver na árvore lida agora; senão segue o fluxo normal com o texto original.
+  const ungrouped = documented.map(stripGenericGrouping);
+  if (ungrouped.some((s, i) => s !== documented[i])) {
+    const note = documented
+      .map((s, i) => (s !== ungrouped[i] ? `"${s}" ≡ "${ungrouped[i]}" (agrupamento genérico "Menu de")` : null))
+      .filter(Boolean)
+      .join('; ');
+    const direct = find(ungrouped);
+    if (direct && !direct.hasChildren) {
+      return { chain: direct.chain, tail: [], consumed: documented.length, basis: 'generic_leaf_key', evidence: `Equivalência de folha: ${note}` };
+    }
+    const inner = resolveCanonicalMenuPath(ungrouped, items);
+    if (inner) return { ...inner, evidence: `${note}; ${inner.evidence}` };
+    // Prefixo sem agrupamento termina numa folha sem filhos: o resto é aba/seção (mesma regra 3)
+    let k = 0;
+    while (k < ungrouped.length && exists(ungrouped.slice(0, k + 1))) k++;
+    const leafHere = k > 0 ? find(ungrouped.slice(0, k)) : undefined;
+    if (leafHere && !leafHere.hasChildren && k < ungrouped.length && k >= 2) {
+      return {
+        chain: leafHere.chain,
+        tail: ungrouped.slice(k),
+        consumed: k,
+        basis: 'tail_as_screen_section',
+        evidence: `${note}; "${pathText(leafHere.chain)}" existe na árvore real como folha sem filhos e "${ungrouped.slice(k).join(' > ')}" é seção/aba da tela alcançada`
+      };
+    }
+  }
 
   // 1. Tabela explícita (mais específica primeiro)
   for (const eq of EXPLICIT_MENU_EQUIVALENCES) {
@@ -496,13 +565,26 @@ export function resolveCanonicalMenuPath(documented: string[], items: CanonicalM
     const docSeg = documented[consumed];
     const siblings = items.filter(i => i.chain.length === current.length + 1 && sameChain(i.chain.slice(0, -1), current));
     const alternatives = leafAlternatives(docSeg).map(a => leafKey(a));
-    const hits = siblings.filter(s => {
+    let hits = siblings.filter(s => {
       const key = leafKey(s.chain[s.chain.length - 1]);
       return alternatives.some(a => sameKey(a, key));
     });
+    let basisNote = 'mesma chave de folha';
+    if (hits.length === 0) {
+      // ADR-043: abreviação da folha real pelo radical do menu pai (Orion Caixa: "Controle de caixa > Abertura de
+      // Caixa" ≡ "Abertura"; "Relatórios > Relatório de Caixa" ≡ "Caixa"). A chave reduzida precisa sobrar não vazia
+      // e casar um ÚNICO irmão ("Suprimento e Sangria" segue ambíguo/sem destino).
+      const parentStems = new Set(leafKey(current[current.length - 1], { dropGeneric: false }));
+      const reduced = alternatives.map(a => a.filter(w => !parentStems.has(w)));
+      hits = siblings.filter(s => {
+        const key = leafKey(s.chain[s.chain.length - 1]);
+        return reduced.some(a => sameKey(a, key));
+      });
+      basisNote = 'mesma chave de folha sem o radical do menu pai';
+    }
     if (hits.length !== 1) return null;
     const hit = hits[0];
-    viaKey.push(`"${docSeg}" ≡ "${hit.chain[hit.chain.length - 1]}" (mesma chave de folha sob "${pathText(current)}")`);
+    viaKey.push(`"${docSeg}" ≡ "${hit.chain[hit.chain.length - 1]}" (${basisNote} sob "${pathText(current)}")`);
     current = hit.chain;
     consumed++;
   }

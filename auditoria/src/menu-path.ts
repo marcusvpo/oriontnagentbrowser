@@ -1,7 +1,7 @@
 import type { AgentBrowserClient } from './browser.js';
 import { resolveMenuPathViaHumanReview } from './human-review-rag.js';
 import { AGY_DEFAULT_TIMEOUT_MS, invokeAgyText } from './agy-client.js';
-import { canonNormalize, isUserMenuRootLabel, resolveCanonicalMenuPath, USER_MENU_ROOT, type CanonicalMenuBasis } from './menu-canonical.js';
+import { canonNormalize, dropRedundantTail, isUserMenuRootLabel, resolveCanonicalMenuPath, USER_MENU_ROOT, type CanonicalMenuBasis } from './menu-canonical.js';
 import {
   buildClosedSemanticPrompt,
   chainUnderAnchor,
@@ -94,6 +94,11 @@ export interface MenuNavigationContext {
   nextStepsText?: string[];
   /** Camada 3 via `agy` (só quando o modo visual é `live`); falha do `agy` nunca bloqueia */
   allowAgy?: boolean;
+  /**
+   * ADR-043: um registro pressuposto (protocolo) está aberto na sessão. Tela citada sem `>` ("acesse a aba
+   * **Documentos / Anexos**") é card/aba do registro: as Camadas 2/3 não navegam (sairiam do registro).
+   */
+  entityOpen?: boolean;
 }
 
 /** Decisão pura das Camadas 2/3 (sem navegador): navegar até um item da árvore VIVA, ou não. */
@@ -327,14 +332,29 @@ export function chooseMenuItem(
     };
   }
 
+  // O resolvedor canônico precisa das RAÍZES (profundidade 1) para achar o maior prefixo existente; só os itens
+  // bloqueados para o perfil ficam de fora. Destino de equivalência pode ser raiz-folha sem submenu ("Históricos").
+  const canonicalPool = items.filter(i => !i.disabled);
+  const canonicalTarget = (chain: string[]) =>
+    canonicalPool.find(i => sameChain(i.chain, chain) && (i.chain.length >= 2 || !i.hasChildren));
+
   // ADR-025: rota comprovada numa auditoria anterior. Só vale se o item EXISTE na árvore lida agora (a dica
   // nunca é evidência) e a sua folha ainda é a do manual (similaridade >= 0.80): a guarda da ADR-024 contra a
   // falsa cura de menu continua intacta. Resolve de forma determinística o que antes dependia do desempate.
+  // ADR-043: a memória é invalidada quando o resolvedor canônico ATUAL chega a outra cadeia que existe viva (a cura
+  // errada "Notas > Orçamentos" de V-2.4.2 se perpetuava a 95% depois da correção para "Notas > Consultas > Orçamentos").
   for (const prior of priorChains) {
     const hit = usable.find(i => sameChain(i.chain, prior));
     if (!hit) continue;
     const leaf = hit.chain[hit.chain.length - 1];
     for (const documented of paths) {
+      const canonNow = resolveCanonicalMenuPath(documented.segments, canonicalPool);
+      if (canonNow && !sameChain(canonNow.chain, hit.chain) && canonicalTarget(canonNow.chain)) {
+        console.log(
+          `   [Reauditoria] ↺ Rota da auditoria anterior "${hit.chain.join(' > ')}" ignorada: o resolvedor canônico atual leva "${documented.segments.join(' > ')}" a "${canonNow.chain.join(' > ')}", que existe na árvore lida agora.`
+        );
+        continue;
+      }
       const docLeaf = documented.segments[documented.segments.length - 1];
       const normLeaf = normalizeText(leaf);
       const normDocLeaf = normalizeText(docLeaf);
@@ -355,22 +375,24 @@ export function chooseMenuItem(
   // ADR-029: equivalência canônica provada pela mineração dos bloqueios `[ATT]` (tabela explícita, chave de folha
   // sob o prefixo real e cauda como aba/seção da tela). A cadeia real PRECISA existir na árvore lida agora (a tabela
   // nunca é evidência) e a divergência é registrada no relatório; o texto do manual só muda pela Trava de Evidência.
-  // O resolvedor precisa das RAÍZES (profundidade 1) para achar o maior prefixo existente; só os itens bloqueados
-  // para o perfil ficam de fora.
-  const canonicalPool = items.filter(i => !i.disabled);
   for (const documented of paths) {
     const canon = resolveCanonicalMenuPath(documented.segments, canonicalPool);
     if (!canon) continue;
-    const hit = usable.find(i => sameChain(i.chain, canon.chain));
+    const hit = canonicalTarget(canon.chain);
     if (!hit) continue;
+    // ADR-043: cauda com a mesma chave de folha da tela alcançada é a própria tela, não aba
+    const tail = dropRedundantTail(canon.tail, hit.chain);
     return {
       item: hit,
       documented,
       exact: false,
       confidence: canon.basis === 'explicit_equivalence' ? 0.9 : 0.88,
-      reason: canon.evidence,
-      tail: canon.tail.length > 0 ? canon.tail : undefined,
-      consumed: canon.consumed,
+      reason:
+        tail.length < canon.tail.length
+          ? `${canon.evidence}; "${canon.tail.slice(0, canon.tail.length - tail.length).join(' > ')}" é a própria tela alcançada (mesma chave de folha), não aba`
+          : canon.evidence,
+      tail: tail.length > 0 ? tail : undefined,
+      consumed: documented.segments.length - tail.length,
       canonicalBasis: canon.basis
     };
   }
@@ -466,14 +488,20 @@ export function chooseMenuItem(
     }
     if (chosen) {
       const kindPt = chosen.hint.matchedIn === 'tab' ? 'aba' : 'seção';
+      // ADR-043 (M-19.0/M-20.0): "Pessoa jurídica" ≡ tela "Cadastro de Pessoas Jurídicas" (mesma chave de folha): o
+      // pouso na própria tela basta; a cauda redundante era cobrada como aba inexistente (`[ATT]` falso no passo 1).
+      const tail = dropRedundantTail([docLeaf], chosen.item.chain);
       return {
         item: chosen.item,
         documented,
         exact: false,
         confidence: Number(Math.min(0.88, chosen.hint.score).toFixed(2)),
-        reason: `Grafo vivo de rotas (orion-route-graph.json): "${docLeaf}" é ${kindPt} "${chosen.hint.matchedLabel}" da tela "${chosen.item.chain.join(' > ')}"`,
-        tail: [docLeaf],
-        consumed: documented.segments.length - 1,
+        reason:
+          tail.length === 0
+            ? `Grafo vivo de rotas (orion-route-graph.json): "${docLeaf}" é a própria tela "${chosen.item.chain.join(' > ')}" (mesma chave de folha; ${kindPt} "${chosen.hint.matchedLabel}")`
+            : `Grafo vivo de rotas (orion-route-graph.json): "${docLeaf}" é ${kindPt} "${chosen.hint.matchedLabel}" da tela "${chosen.item.chain.join(' > ')}"`,
+        tail: tail.length > 0 ? tail : undefined,
+        consumed: documented.segments.length - tail.length,
         canonicalBasis: 'tail_as_screen_section'
       };
     }
@@ -652,6 +680,12 @@ export function planImplicitScreenNavigation(input: {
   const { step, implicit, items, context } = input;
   if (step.stepNumber > IMPLICIT_NAV_MAX_STEP) return { kind: 'skip', reason: `passo ${step.stepNumber} > ${IMPLICIT_NAV_MAX_STEP}` };
   if (!isImplicitNavigationActionable(step)) return { kind: 'skip', reason: `ação "${step.actionType}" não é navegação` };
+  // ADR-043 (R-37.1 P2): "Acesse a aba **Documentos / Anexos**" depois que a rotina abriu uma tela, ou com o registro
+  // pressuposto aberto, é aba da tela atual; virou navegação para Configurações > Cadastros auxiliares > Tipo de documento.
+  if (context.entityOpen) return { kind: 'skip', reason: 'há um registro pressuposto aberto: o rótulo é card/aba do registro, não tela do menu' };
+  if (implicit.qualifier === 'aba' && !input.atHome) {
+    return { kind: 'skip', reason: `"a aba ${implicit.label}" fora da tela inicial é aba da tela aberta, não tela do menu` };
+  }
 
   const single = resolveSingleSegmentScreen(implicit.label, {
     modulo: context.modulo,
