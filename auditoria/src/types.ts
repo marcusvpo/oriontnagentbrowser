@@ -447,7 +447,7 @@ export interface EmptyStateEvidence {
    * campos de filtro preenchidos e o motivo pelo qual a grade seguiu sem linhas.
    */
   prefilter?: {
-    strategy: 'as_is' | 'wide_period' | 'text_probe' | 'none';
+    strategy: 'as_is' | 'month_select' | 'wide_period' | 'text_probe' | 'none';
     trigger?: string;
     filled: Array<{ label: string; value: string }>;
     reason: string;

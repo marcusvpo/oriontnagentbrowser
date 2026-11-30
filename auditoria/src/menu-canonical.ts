@@ -450,6 +450,48 @@ export function resolveCanonicalMenuPath(documented: string[], items: CanonicalM
             : `"${pathText(current)}" existe na árvore real como folha sem filhos; "${documented.slice(consumed).join(' > ')}" é seção/aba da tela alcançada`
       };
     }
+    // 2a. Segmento intermediário legado (Fase 5): o manual põe um agrupamento que não existe sob o prefixo real
+    //     ("Notas > Orçamento > Orçamento Rápido") e a FOLHA FINAL documentada existe, com texto idêntico, como
+    //     filho direto único e sem filhos desse prefixo ("Notas > Orçamento rápido"). Vem antes da chave de folha,
+    //     que casaria o agrupamento com outra tela ("Orçamento" ≡ "Orçamentos") e trataria a folha como aba.
+    //     Fase 6: não vale quando o agrupamento documentado EXISTE como submenu com a mesma chave de folha
+    //     ("Notas > Consulta > Orçamentos": "Consulta" ≡ submenu "Consultas"); aí a descida da regra 2 segue por ele.
+    //     A comparação usa o radical completo (`dropGeneric: false`): "Consulta" é palavra genérica para a chave de folha.
+    const groupSubmenu = (() => {
+      const alts = leafAlternatives(documented[consumed]).map(a => leafKey(a, { dropGeneric: false }));
+      const groupHits = items.filter(
+        i =>
+          i.chain.length === current.length + 1 &&
+          sameChain(i.chain.slice(0, -1), current) &&
+          alts.some(a => sameKey(a, leafKey(i.chain[i.chain.length - 1], { dropGeneric: false })))
+      );
+      return groupHits.length === 1 && groupHits[0].hasChildren ? groupHits[0] : null;
+    })();
+    if (groupSubmenu && documented.length - consumed >= 2) {
+      viaKey.push(`"${documented[consumed]}" ≡ submenu "${groupSubmenu.chain[groupSubmenu.chain.length - 1]}" (mesmo radical sob "${pathText(current)}")`);
+      current = groupSubmenu.chain;
+      consumed++;
+      continue;
+    }
+    if (documented.length - consumed >= 2) {
+      const finalSeg = documented[documented.length - 1];
+      const directExact = items.filter(
+        i =>
+          i.chain.length === current.length + 1 &&
+          sameChain(i.chain.slice(0, -1), current) &&
+          !i.hasChildren &&
+          labelMatches(finalSeg, i.chain[i.chain.length - 1]) === 'exact'
+      );
+      if (directExact.length === 1) {
+        return {
+          chain: directExact[0].chain,
+          tail: [],
+          consumed: documented.length,
+          basis: 'generic_leaf_key',
+          evidence: `Segmento intermediário legado: "${documented.slice(consumed, -1).join(' > ')}" não existe sob "${pathText(current)}" e a folha documentada "${finalSeg}" existe com o mesmo texto diretamente sob ele ("${pathText(directExact[0].chain)}")`
+        };
+      }
+    }
     // 2. irmão com a mesma chave de folha sob o prefixo existente
     const docSeg = documented[consumed];
     const siblings = items.filter(i => i.chain.length === current.length + 1 && sameChain(i.chain.slice(0, -1), current));

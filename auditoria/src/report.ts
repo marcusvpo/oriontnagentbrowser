@@ -13,6 +13,7 @@ import {
   type ReviewTag
 } from './review-taxonomy.js';
 import { EXTERNAL_STEP_MARKER, externalStepCallout } from './step-scope.js';
+import type { PresupposedRecordOutcome } from './presupposed-record.js';
 import type {
   AuditStepResult,
   ParsedRoutine,
@@ -63,6 +64,8 @@ export interface RevisedReportInput {
   editorial?: EditorialDivergence[];
   /** Registros mock criados pelo auto-seed durante a rotina (ADR-021) */
   seededRecords?: SeededRecord[];
+  /** Protocolo existente aberto em leitura porque o manual o pressupõe aberto (Fase 5, `presupposed-record.ts`) */
+  presupposedRecord?: PresupposedRecordOutcome;
   /** Tags adicionais à do `status` (ADR-024), ex.: `['CCC']` junto de um bloqueio `[ATT]` */
   extraTags?: ReviewTag[];
   /**
@@ -231,6 +234,17 @@ function buildYaml(input: RevisedReportInput, printsCount: number, appliedDiverg
       lines.push(`      linhas_na_grade_apos: ${r.rowsAfter}`);
       lines.push(`      campos: ${qList(r.fields.map(f => `${f.label}=${f.value}`))}`);
     }
+  }
+  if (input.presupposedRecord) {
+    const p = input.presupposedRecord;
+    lines.push(`  contexto_pressuposto:`);
+    lines.push(`    entidade: ${q(p.entity)}`);
+    lines.push(`    passo: ${p.stepNumber}`);
+    lines.push(`    aberto: ${p.opened}`);
+    if (p.listRoute) lines.push(`    listagem: ${q(p.listRoute)}`);
+    if (p.action) lines.push(`    acao_linha: ${q(p.action)}`);
+    if (p.route) lines.push(`    rota: ${q(p.route)}`);
+    lines.push(`    motivo: ${q(p.reason)}`);
   }
   lines.push(`  prints_geradas: ${printsCount}`);
 

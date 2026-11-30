@@ -1255,6 +1255,16 @@ export class AgentBrowserClient {
     return this.run(['type', refOrSelector, text]);
   }
 
+  /** Seleciona uma opção em um `<select>` nativo via Playwright (`selectOption`), disparando eventos reais do Angular. */
+  /** Rola o elemento (`@ref` do snapshot ou seletor) até a área visível (`agent-browser scrollintoview`). */
+  async scrollIntoView(refOrSelector: string): Promise<string> {
+    return this.run(['scrollintoview', refOrSelector]);
+  }
+
+  async select(refOrSelector: string, value: string): Promise<string> {
+    return this.run(['select', refOrSelector, value]);
+  }
+
   async stateSave(filePath: string): Promise<string> {
     const normalized = path.resolve(filePath).replace(/\\/g, '/');
     return this.run(['state', 'save', normalized]);

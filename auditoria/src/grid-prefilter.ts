@@ -21,12 +21,24 @@ import { countGridRows } from './empty-state.js';
 import { NAV_ZONE_SELECTOR } from './dom-geometry.js';
 import type { DOMResolvedGeometry } from './types.js';
 
-export type PrefilterStrategy = 'as_is' | 'wide_period' | 'text_probe' | 'none';
+export type PrefilterStrategy = 'as_is' | 'month_select' | 'wide_period' | 'text_probe' | 'none';
 
 export interface PrefilterFieldFill {
   label: string;
   value: string;
-  kind: 'date_from' | 'date_to' | 'text';
+  kind: 'month' | 'date_from' | 'date_to' | 'text';
+}
+
+export interface MonthSelectOption {
+  index: number;
+  value: string;
+  text: string;
+}
+
+export interface MonthSelectInfo {
+  selector: string;
+  label: string;
+  options: MonthSelectOption[];
 }
 
 export interface GridPrefilterOutcome {
@@ -81,6 +93,49 @@ export function widePeriod(now: Date = new Date()): { from: string; to: string }
   return { from: '01/01/2000', to: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}` };
 }
 
+const PT_MONTHS = [
+  'janeiro',
+  'fevereiro',
+  'marco',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro'
+];
+
+function monthIndexOf(text: string): number {
+  const n = norm(text);
+  const exact = PT_MONTHS.findIndex(m => n === m || n.startsWith(m + ' ') || n.startsWith(m.slice(0, 3) + ' '));
+  if (exact >= 0) return exact;
+  const sub = PT_MONTHS.findIndex(m => n.includes(m));
+  if (sub >= 0) return sub;
+  const num = n.match(/^0?([1-9]|1[0-2])(?:\s|$)/);
+  return num ? Number(num[1]) - 1 : -1;
+}
+
+/**
+ * Ordena as opções válidas de um `<select>` de mês começando pelo mês atual e regredindo mês a mês
+ * (ex.: em Novembro -> Novembro, Outubro, Setembro, ... -> Janeiro -> Dezembro). Ignora `< Selecione >`.
+ */
+export function orderMonthsFromCurrent(options: MonthSelectOption[], now: Date = new Date()): MonthSelectOption[] {
+  const valid = options.filter(o => o.text && !/^\s*<?\s*selecione\s*>?\s*$/i.test(o.text));
+  if (valid.length === 0) return [];
+  const current = now.getMonth(); // 0..11
+  const keyed = valid.map(opt => {
+    const m = monthIndexOf(opt.text);
+    // Distância regressiva a partir do mês atual: 0 = mês atual, 1 = mês anterior, ..., 11 = mês seguinte
+    const dist = m >= 0 ? (current - m + 12) % 12 : 99;
+    return { opt, dist };
+  });
+  if (keyed.every(k => k.dist === 99)) return valid;
+  return keyed.sort((a, b) => a.dist - b.dist || a.opt.index - b.opt.index).map(k => k.opt);
+}
+
 export interface FilterInputInfo {
   id: string;
   type: string;
@@ -120,6 +175,100 @@ interface TriggerInfo {
 
 const STAMP_TRIGGER = 'data-orion-prefilter-trigger';
 const STAMP_INPUT = 'data-orion-prefilter-input';
+const STAMP_MONTH = 'data-orion-prefilter-month';
+
+/**
+ * Localiza o `<select>` de **Mês de recepção** (ou **Mês**) na zona de conteúdo e devolve suas opções válidas.
+ * Em telas como `Notas > Consultas > Protocolos`, selecionar apenas o mês habilita **Filtrar** imediatamente.
+ */
+export async function findMonthSelect(client: AgentBrowserClient): Promise<MonthSelectInfo | null> {
+  const info = await client
+    .evalJson<{ label: string; options: MonthSelectOption[]; id?: string } | null>(`
+      (() => {
+        const NAV = ${JSON.stringify(NAV_ZONE_SELECTOR)};
+        const clean = t => String(t == null ? '' : t).replace(/[ \\t\\r\\n]+/g, ' ').trim();
+        const norm = t => clean(t).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+        const vis = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden'; };
+        const modals = Array.from(document.querySelectorAll('.modal.in, .modal.show, [role="dialog"], .modal-dialog')).filter(vis);
+        const root = modals.length > 0 ? modals[modals.length - 1] : document;
+        document.querySelectorAll('[${STAMP_MONTH}]').forEach(e => e.removeAttribute('${STAMP_MONTH}'));
+        const selects = Array.from(root.querySelectorAll('select')).filter(s => vis(s) && !s.disabled && !s.closest(NAV) && !s.closest('table'));
+        let best = null;
+        let bestScore = 0;
+        for (const s of selects) {
+          const ownLbl = s.labels && s.labels[0] ? clean(s.labels[0].innerText) : '';
+          const group = s.closest('.form-group, [class*=col-]');
+          const groupLbl = group ? clean((group.querySelector('label') || {}).innerText || '') : '';
+          const lbl = ownLbl || groupLbl;
+          const meta = norm([lbl, s.id, s.name, s.getAttribute('ng-model'), s.getAttribute('formcontrolname')].filter(Boolean).join(' '));
+          const opts = Array.from(s.options).map((o, index) => ({ index, value: o.value || '', text: clean(o.text || '') }));
+          const hasPtMonths = opts.some(o => /\\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\\b/.test(norm(o.text)));
+          let score = 0;
+          if (/mes de recepcao/.test(meta)) score += 10;
+          else if (/\\bmes\\b|mesrecepcao|month/.test(meta)) score += 5;
+          if (hasPtMonths) score += 6;
+          if (score > bestScore && opts.length > 1) {
+            bestScore = score;
+            best = { s, label: lbl || 'Mês de recepção', options: opts };
+          }
+        }
+        if (!best || bestScore < 6) return JSON.stringify(null);
+        best.s.setAttribute('${STAMP_MONTH}', '1');
+        const id = best.s.id && /^[A-Za-z][A-Za-z0-9_-]*$/.test(best.s.id) && document.querySelectorAll('#' + best.s.id).length === 1 ? best.s.id : '';
+        return JSON.stringify({ label: best.label, options: best.options, id });
+      })()
+    `)
+    .catch(() => null);
+  if (!info || !Array.isArray(info.options) || info.options.length === 0) return null;
+  // Seletor por id quando único: o `agent-browser select` responde "Done" com o seletor de atributo do carimbo,
+  // mas não altera o select do Angular (validado ao vivo em #/protocolo, 2026-11-27).
+  return { selector: info.id ? `#${info.id}` : `[${STAMP_MONTH}="1"]`, label: info.label, options: info.options };
+}
+
+/**
+ * Seleciona uma opção num `<select>` usando `agent-browser select` (Playwright `selectOption`, que dispara
+ * eventos reais reconhecidos por Angular/AngularJS) com fallback DOM + `angular.element`.
+ */
+export async function selectMonthOption(client: AgentBrowserClient, selector: string, opt: MonthSelectOption): Promise<void> {
+  let ok = false;
+  try {
+    await client.select(selector, opt.text);
+    ok = true;
+  } catch {
+    try {
+      if (opt.value) {
+        await client.select(selector, opt.value);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+  }
+  if (!ok) {
+    await client
+      .eval(`
+        (() => {
+          const s = document.querySelector(${JSON.stringify(selector)});
+          if (!s) return;
+          s.focus();
+          s.selectedIndex = ${opt.index};
+          s.dispatchEvent(new Event('input', { bubbles: true }));
+          s.dispatchEvent(new Event('change', { bubbles: true }));
+          s.dispatchEvent(new Event('blur', { bubbles: true }));
+          try {
+            if (window.angular && window.angular.element) {
+              const el = window.angular.element(s);
+              el.triggerHandler('change');
+              const sc = el.scope && el.scope();
+              if (sc && sc.$applyAsync) sc.$applyAsync();
+            }
+          } catch (e) {}
+        })()
+      `)
+      .catch(() => undefined);
+  }
+  await client.wait(450);
+}
 
 async function readInputs(client: AgentBrowserClient): Promise<FilterInputInfo[]> {
   const rows = await client.evalJson<FilterInputInfo[]>(`
@@ -218,8 +367,14 @@ async function restoreFilters(client: AgentBrowserClient): Promise<void> {
  */
 export async function autoFilterEmptyGrid(
   client: AgentBrowserClient,
-  opts: { rawPathFor?: (suffix: string) => string; getNextLetter?: () => string } = {}
+  opts: {
+    rawPathFor?: (suffix: string) => string;
+    getNextLetter?: () => string;
+    /** Estratégias permitidas nesta chamada (padrão: todas na ordem `as_is` -> `month_select` -> `wide_period` -> `text_probe`). */
+    strategies?: PrefilterStrategy[];
+  } = {}
 ): Promise<GridPrefilterOutcome> {
+  const allowed = new Set<PrefilterStrategy>(opts.strategies ?? ['as_is', 'month_select', 'wide_period', 'text_probe']);
   const hash = (await client.evalJson<string>('JSON.stringify(window.location.hash || "")').catch(() => '')) || '';
   const base: GridPrefilterOutcome = {
     attempted: false,
@@ -273,36 +428,59 @@ export async function autoFilterEmptyGrid(
     };
 
     // 1. como está
-    if (!trigger.disabled) {
+    if (allowed.has('as_is') && !trigger.disabled) {
       const r = await captureAndClick('as_is', []);
       if (r) return r;
     }
 
-    // 2. período amplo
-    const inputs = await readInputs(client);
-    const pair = pickPeriodPair(inputs);
+    // 2. mês de recepção / mês (seleciona o mês atual e meses anteriores sem tocar em Período/Escrevente)
     const filled: PrefilterFieldFill[] = [];
-    if (pair) {
-      const { from, to } = widePeriod();
-      await fillStamped(client, pair.from.stampIndex ?? 0, from);
-      await fillStamped(client, pair.to.stampIndex ?? 0, to);
-      filled.push({ label: pair.from.label || pair.from.id || 'Data inicial', value: from, kind: 'date_from' });
-      filled.push({ label: (pair.to.label || pair.to.id || 'Data final') + (pair.to.label ? ' (até)' : ''), value: to, kind: 'date_to' });
-      trigger = (await readTrigger(client)) ?? trigger;
-      if (!trigger.disabled) {
-        const r = await captureAndClick('wide_period', filled);
-        if (r) return r;
+    if (allowed.has('month_select')) {
+      const monthSelect = await findMonthSelect(client);
+      if (monthSelect) {
+        const ordered = orderMonthsFromCurrent(monthSelect.options).slice(0, 3);
+        for (const m of ordered) {
+          await selectMonthOption(client, monthSelect.selector, m);
+          trigger = (await readTrigger(client)) ?? trigger;
+          if (!trigger.disabled) {
+            const monthFill: PrefilterFieldFill = { label: monthSelect.label, value: m.text, kind: 'month' };
+            const r = await captureAndClick('month_select', [monthFill]);
+            if (r) return r;
+            filled.splice(0, filled.length, monthFill);
+          }
+        }
+        if (filled.length > 0) await restoreFilters(client);
+        filled.length = 0;
       }
-    } else {
-      // 3. sonda de texto (sem par de datas)
-      const text = inputs.find(i => !i.disabled && i.type !== 'number' && !isDateInput(i));
-      if (text) {
-        await fillStamped(client, text.stampIndex ?? 0, 'teste');
-        filled.push({ label: text.label || text.id || 'Pesquisa', value: 'teste', kind: 'text' });
+    }
+
+    // 3. período amplo
+    let pair: { from: FilterInputInfo; to: FilterInputInfo } | null = null;
+    if (allowed.has('wide_period') || allowed.has('text_probe')) {
+      const inputs = await readInputs(client);
+      pair = pickPeriodPair(inputs);
+      if (allowed.has('wide_period') && pair) {
+        const { from, to } = widePeriod();
+        await fillStamped(client, pair.from.stampIndex ?? 0, from);
+        await fillStamped(client, pair.to.stampIndex ?? 0, to);
+        filled.push({ label: pair.from.label || pair.from.id || 'Data inicial', value: from, kind: 'date_from' });
+        filled.push({ label: (pair.to.label || pair.to.id || 'Data final') + (pair.to.label ? ' (até)' : ''), value: to, kind: 'date_to' });
         trigger = (await readTrigger(client)) ?? trigger;
         if (!trigger.disabled) {
-          const r = await captureAndClick('text_probe', filled);
+          const r = await captureAndClick('wide_period', filled);
           if (r) return r;
+        }
+      } else if (allowed.has('text_probe') && !pair) {
+        // 4. sonda de texto (sem par de datas)
+        const text = inputs.find(i => !i.disabled && i.type !== 'number' && !isDateInput(i));
+        if (text) {
+          await fillStamped(client, text.stampIndex ?? 0, 'teste');
+          filled.push({ label: text.label || text.id || 'Pesquisa', value: 'teste', kind: 'text' });
+          trigger = (await readTrigger(client)) ?? trigger;
+          if (!trigger.disabled) {
+            const r = await captureAndClick('text_probe', filled);
+            if (r) return r;
+          }
         }
       }
     }

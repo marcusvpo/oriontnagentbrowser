@@ -611,8 +611,34 @@ async function resolveHealedGeometry(
   if (viaDom || zonePolicy === 'content' || !node.ref) return viaDom;
 
   try {
+    // O `get box` mede na rolagem atual: em telas longas (protocolo aberto, Fase 5) o nó curado abaixo da dobra
+    // vinha com y > 900 e virava moldura fora da print. Rola até ele antes e recusa caixa que siga fora da tela.
+    await client.scrollIntoView(node.ref).catch(() => undefined);
+    await client.wait(250);
     const refBox = await client.getBox(node.ref);
-    if (refBox.width > 0 && refBox.height > 0) {
+    const insideViewport = refBox.y >= 0 && refBox.x >= 0 && refBox.y + refBox.height <= 900 && refBox.x + refBox.width <= 1440;
+    // Com modal ativo, o nó curado por `ref` precisa estar DENTRO do conteúdo do modal no ponto central: um "+"
+    // da página por trás de "Lista de Andamentos" (D-3.30) era clicado e o clique caía no modal.
+    const notBehindModal =
+      insideViewport &&
+      (await client
+        .evalJson<boolean>(
+          `JSON.stringify((() => {
+            const vis = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden'; };
+            const modals = Array.from(document.querySelectorAll(${JSON.stringify(ACTIVE_MODAL_SELECTOR)})).filter(vis);
+            if (modals.length === 0) return true;
+            const top = modals[modals.length - 1];
+            const hit = document.elementFromPoint(${refBox.x + refBox.width / 2}, ${refBox.y + refBox.height / 2});
+            if (!hit || hit === top || !top.contains(hit) || /modal-backdrop/.test(String(hit.className))) return false;
+            const norm = t => String(t || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+            const want = norm(${JSON.stringify(node.name)});
+            if (!want) return true;
+            const host = hit.closest('a, button, [role="button"], label, li, span, div') || hit;
+            return norm(host.innerText || host.getAttribute('title') || host.getAttribute('aria-label')).includes(want);
+          })())`
+        )
+        .catch(() => true));
+    if (refBox.width > 0 && refBox.height > 0 && insideViewport && notBehindModal) {
       return {
         cssBox: refBox,
         viewport: { width: 1440, height: 900, devicePixelRatio: 1, scrollX: 0, scrollY: 0 },

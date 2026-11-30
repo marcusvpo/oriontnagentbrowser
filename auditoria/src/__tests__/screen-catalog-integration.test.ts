@@ -238,6 +238,19 @@ describe('ADR-038 — Integração do Catálogo de Telas Nível 1 (offline)', ()
     const parsedYaml = yaml.parse(attDiagnosisYamlLines(diag).join('\n'));
     assert.equal(parsedYaml.diagnostico_tela_att.contexto_catalogo_nivel1.id_tela, 'SCR-FIRMAS-001');
     assert.equal(parsedYaml.diagnostico_tela_att.contexto_catalogo_nivel1.pistas_consultivas[0].rotulo, 'Capturar Digital');
+
+    // Produto do Portal fora do Orion TN (ADR-041): o catálogo de telas do Orion TN não é consultado
+    const caixaDiag = buildAttDiagnosis({
+      stepNumber: 3,
+      stepText: 'Clique em **Capturar Digital** e depois configure **Token SEFAZ**.',
+      targets: ['Capturar Digital', 'Token SEFAZ'],
+      inventory: liveInventory,
+      product: 'Orion Caixa',
+      now: new Date('2026-11-24T12:00:00Z')
+    });
+    assert.equal(caixaDiag.catalogContext, undefined, 'Orion Caixa não recebe contexto do catálogo do Orion TN');
+    assert.equal(caixaDiag.crossRouteHints?.some(h => h.source === 'screen-catalog') ?? false, false, 'sem pistas do catálogo do Orion TN');
+    assert.deepEqual(caixaDiag.unmatched, ['Capturar Digital', 'Token SEFAZ']);
   });
 });
 

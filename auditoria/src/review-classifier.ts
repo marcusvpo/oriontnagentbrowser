@@ -35,6 +35,16 @@ export interface ClassifyInput {
   emptyState?: EmptyStateEvidence | null;
   /** Resultado do auto-seed na rotina, quando tentado */
   seed?: { attempted: boolean; reason?: string; disabled?: boolean };
+  /**
+   * O manual pressupõe um registro já aberto (ex.: "Na tela do Protocolo aberto, ...") e o executor TENTOU e NÃO
+   * conseguiu abrir um existente (`presupposed-record.ts`). A tela citada nunca foi alcançada: não há prova de defasagem.
+   */
+  presupposedUnavailable?: { entity: string; stepNumber: number; reason: string };
+  /**
+   * O registro pressuposto FOI aberto ao vivo (ex.: protocolo existente em leitura). A premissa "precisa existir
+   * antes" da regra 6 está satisfeita para essa entidade: alvo ausente na tela dele é defasagem, não dependência.
+   */
+  presupposedOpened?: { entity: string };
 }
 
 export interface Classification {
@@ -59,6 +69,32 @@ function describeEmpty(state: EmptyStateEvidence): string {
   return parts.join('; ');
 }
 
+/**
+ * Regra 6a: o manual pressupõe um registro já aberto e o executor tentou e não conseguiu abrir um existente. No
+ * PRÓPRIO passo pressuposto (sem `>` por construção) vale antes da grade vazia e da rota de menu: a tela lida não
+ * é a do registro, então nem a "grade vazia" nem a "rota inexistente" dela provam algo sobre o manual.
+ */
+function presupposedCrossRoutine(input: ClassifyInput, step: number, sameStepOnly: boolean): Classification | null {
+  const pre = input.presupposedUnavailable;
+  if (!pre || step < pre.stepNumber || (sameStepOnly && step !== pre.stepNumber)) return null;
+  const { parsed } = input;
+  const providers = findObjectProviders(parsed.id, pre.entity);
+  if (providers.length === 0) return null;
+  return {
+    status: 'dependencia_cruzada_rotina',
+    block: {
+      kind: 'cross_routine',
+      tipo: CROSS_ROUTINE_BLOCK_TYPE,
+      motivo: `O manual começa com um ${pre.entity} já aberto (passo ${pre.stepNumber}) e nenhum ${pre.entity} existente pôde ser aberto no ambiente (${pre.reason}); o alvo do passo ${step} não pôde ser procurado na tela do ${pre.entity}. Rotinas que o criam: ${list(providers).join('; ')}.`,
+      roteiro: [
+        ...providers.map(p => `Executar antes a rotina ${p.id} (${p.titulo}).`),
+        `Com o ${pre.entity} aberto, reexecutar a auditoria da rotina ${parsed.id}.`
+      ],
+      prerequisites: providers.map(p => p.id)
+    }
+  };
+}
+
 export function classifyBlock(input: ClassifyInput): Classification {
   const { parsed, block } = input;
   const step = input.blockedStep ?? 0;
@@ -77,6 +113,10 @@ export function classifyBlock(input: ClassifyInput): Classification {
       block: { ...block, kind: block.kind, tipo: block.kind === 'environment' ? ENVIRONMENT_BLOCK_TYPE : block.tipo }
     };
   }
+
+  // 3a. Registro pressuposto que não pôde ser aberto, bloqueado no próprio passo pressuposto (regra 6a)
+  const presupposedEarly = presupposedCrossRoutine(input, step, true);
+  if (presupposedEarly) return presupposedEarly;
 
   // 4. Grade vazia. Rotina que CRIA registros (título de criação) não depende dos que já existem: a grade vazia
   //    não é a causa do bloqueio; o alvo ausente segue para as regras 5-7.
@@ -145,9 +185,13 @@ export function classifyBlock(input: ClassifyInput): Classification {
     return { status: 'dependencia_dados_banco', block: { ...block, tipo: block.tipo || DRY_RUN_DATA_BLOCK_TYPE } };
   }
 
+  // 6a. Registro pressuposto que não pôde ser aberto, bloqueado num passo seguinte
+  const presupposedLate = presupposedCrossRoutine(input, step, false);
+  if (presupposedLate) return presupposedLate;
+
   // 6. Objeto criado por outra rotina
   const object = step > 0 ? detectExternalObject(parsed, step) : null;
-  if (object) {
+  if (object && input.presupposedOpened?.entity !== object) {
     const providers = findObjectProviders(parsed.id, object);
     if (providers.length > 0) {
       return {

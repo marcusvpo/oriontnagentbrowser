@@ -128,6 +128,39 @@ describe('ADR-029 — equivalências canônicas de caminho de menu', () => {
     assert.equal(resolveCanonicalMenuPath(doc('Firmas > Cadastros > Cartão de assinatura'), REAL), null);
   });
 
+  test('segmento intermediário legado: a folha final idêntica sob o prefixo real vence a chave de folha do agrupamento', () => {
+    const tree: CanonicalMenuItem[] = [
+      ...REAL,
+      { chain: ['Notas', 'Orçamentos'], hasChildren: false },
+      { chain: ['Notas', 'Orçamento rápido'], hasChildren: false },
+      { chain: ['Notas', 'Novo protocolo'], hasChildren: false }
+    ];
+    const rapido = resolveCanonicalMenuPath(doc('Notas > Orçamento > Orçamento Rápido'), tree);
+    assert.deepEqual(rapido?.chain, ['Notas', 'Orçamento rápido']);
+    assert.deepEqual(rapido?.tail, []);
+    assert.match(rapido!.evidence, /Segmento intermediário legado/);
+    assert.deepEqual(resolveCanonicalMenuPath(doc('Notas > Protocolo > Novo Protocolo'), tree)?.chain, ['Notas', 'Novo protocolo']);
+    // Sem folha final idêntica, o comportamento anterior (chave de folha + cauda como aba) é preservado
+    const semFolha = resolveCanonicalMenuPath(doc('Notas > Orçamento > Itens'), tree);
+    assert.deepEqual(semFolha?.chain, ['Notas', 'Orçamentos']);
+    assert.deepEqual(semFolha?.tail, ['Itens']);
+  });
+
+  test('Fase 6: agrupamento documentado que existe como submenu (singular × plural) não dispara a regra 2a', () => {
+    const tree: CanonicalMenuItem[] = [
+      ...REAL,
+      { chain: ['Notas', 'Orçamentos'], hasChildren: false },
+      { chain: ['Notas', 'Consultas', 'Orçamentos'], hasChildren: false }
+    ];
+    // V-2.4.2/V-2.4.4: "Consulta" ≡ submenu "Consultas"; a folha homônima direto sob Notas não vence
+    const consulta = resolveCanonicalMenuPath(doc('Notas > Consulta > Orçamentos'), tree);
+    assert.deepEqual(consulta?.chain, ['Notas', 'Consultas', 'Orçamentos']);
+    assert.deepEqual(consulta?.tail, []);
+    assert.doesNotMatch(consulta!.evidence, /Segmento intermediário legado/);
+    // O caso da Fase 5 (agrupamento casando com uma TELA, não submenu) segue pela regra 2a
+    assert.deepEqual(resolveCanonicalMenuPath(doc('Notas > Orçamento > Orçamento Rápido'), [...tree, { chain: ['Notas', 'Orçamento rápido'], hasChildren: false }])?.chain, ['Notas', 'Orçamento rápido']);
+  });
+
   test('determinístico: independe da ordem dos itens', () => {
     const reversed = [...REAL].reverse();
     for (const path of ['Notas > Consultas > Consulta de Certidões e Serviços', 'Administração > Parâmetros > E-mail']) {

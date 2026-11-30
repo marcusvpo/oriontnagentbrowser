@@ -16,6 +16,7 @@ import type {
   ScreenCatalogEntry as L2ScreenCatalogEntry
 } from './screen-catalog-extractor.js';
 import { computeDiceSimilarity, normalizeText } from './smart-locator.js';
+import { config, DEFAULT_PORTAL_PRODUCT, type PortalProductName } from './config.js';
 
 /**
  * Consultor Propositivo de Tela para bloqueios `[ATT]` (ADR-028).
@@ -553,8 +554,11 @@ export function buildAttDiagnosis(input: {
   menuPath?: boolean;
   contextPrint?: string;
   now?: Date;
+  /** Produto do Portal da sessão (ADR-041). O Catálogo de Telas (Níveis 1/2/2.5) só descreve o Orion TN. */
+  product?: PortalProductName;
 }): AttScreenDiagnosis {
   const targets = input.menuPath ? [] : input.targets;
+  const useScreenCatalog = (input.product ?? DEFAULT_PORTAL_PRODUCT) === 'Orion TN';
   const { suggestions, unmatched } = suggestScreenMatches(targets, input.inventory, input.stepText);
 
   const crossRouteHints: CrossRouteHint[] = [];
@@ -580,7 +584,7 @@ export function buildAttDiagnosis(input: {
         matchedLabel: h.matchedLabel
       });
     }
-    if (crossRouteHints.filter(x => x.target === term).length < 2) {
+    if (useScreenCatalog && crossRouteHints.filter(x => x.target === term).length < 2) {
       const catHints = findScreenCatalogHints(term, undefined, { excludeHash: input.inventory.route })
         .filter(h => h.score >= 0.8);
       for (const h of catHints) {
@@ -601,11 +605,9 @@ export function buildAttDiagnosis(input: {
     }
   }
 
-  const catalogContext = buildCatalogContextForScreen(
-    input.inventory.route,
-    unmatched.length > 0 ? unmatched : targets,
-    input.inventory
-  );
+  const catalogContext = useScreenCatalog
+    ? buildCatalogContextForScreen(input.inventory.route, unmatched.length > 0 ? unmatched : targets, input.inventory)
+    : undefined;
 
   return {
     stepNumber: input.stepNumber,
@@ -656,7 +658,8 @@ export async function captureAttScreenDiagnosis(
       targets: input.targets,
       inventory,
       menuPath: input.menuPath,
-      contextPrint
+      contextPrint,
+      product: config.portalProduct
     });
   } catch {
     return null;

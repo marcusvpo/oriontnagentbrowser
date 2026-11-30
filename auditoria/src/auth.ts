@@ -26,6 +26,9 @@ export const noteFullReset = () => {
   stats.fullResets++;
 };
 
+/** Margem antes do vencimento da sessão do aplicativo (`max_session_time`) para não reaproveitá-la (ADR-042). */
+export const SESSION_EXPIRY_MARGIN_MS = 10 * 60 * 1000;
+
 /** Onde a página aberta está, do ponto de vista da sessão. */
 export interface SessionProbe {
   /** Sessão autenticada reconhecida na própria página (sem navegar, sem recarregar) */
@@ -70,9 +73,22 @@ export async function isSessionActiveInPage(client: AgentBrowserClient): Promise
           return t.length < 90 && /^Ol[áa],\\s*\\S/i.test(t);
         });
         const where = onLogin || loginFields > 0 ? 'login' : inPortal ? 'portal' : inApp ? 'orion_tn' : 'unknown';
-        const active = (inPortal || inApp) && !onLogin && loginFields === 0 && greeting;
+        // Prazo da sessão do próprio aplicativo (session-util.js, checkValidSession): max_session_time_<sigla do
+        // path> no localStorage. A tela parada continua "logada", mas a 1ª interação que chama checkValidSession
+        // (ex.: trocar o Escrevente em #/protocolo) apaga o token e redireciona ao login. Sessão vencida ou a
+        // menos de ${SESSION_EXPIRY_MARGIN_MS / 60000} min de vencer não é reaproveitada. Sem a chave, nada muda.
+        let appExpired = false;
+        try {
+          const sigla = (window.location.pathname || '').replace(/^\\/|\\/$/g, '');
+          const raw = sigla ? localStorage.getItem('max_session_time_' + sigla) : null;
+          const mxs = raw ? Number(JSON.parse(raw).data) : NaN;
+          appExpired = Number.isFinite(mxs) && Date.now() > mxs - ${SESSION_EXPIRY_MARGIN_MS};
+        } catch (e) {}
+        const active = (inPortal || inApp) && !onLogin && loginFields === 0 && greeting && !appExpired;
         const reason = active
           ? 'Menu "Olá, ..." visível, sem campos de login'
+          : appExpired && greeting
+            ? 'Sessão do aplicativo vencida no cliente (max_session_time): a próxima interação faria logout'
           : loginFields > 0 || onLogin
             ? 'Tela de login'
             : !(inPortal || inApp)

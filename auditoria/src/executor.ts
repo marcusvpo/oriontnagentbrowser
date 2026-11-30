@@ -31,6 +31,7 @@ import { installToastObserver, readEmptyState, hasNoData, countGridRows, ADD_BUT
 import { autoFilterEmptyGrid, stepNeedsGridRows, type GridPrefilterOutcome } from './grid-prefilter.js';
 import { resolveMenuTail, describeMenuTailMissing, type MenuTailOutcome } from './menu-tail.js';
 import { autoSeedMockRecord, routineNeedsExistingRows } from './auto-seed.js';
+import { detectPresupposedRecord, openedOnlyUnsavedForm, openPresupposedRecord, stripPresupposedEntityTargets, type PresupposedRecordOutcome } from './presupposed-record.js';
 import { ACTIVE_MODAL_SELECTOR, closeActiveModals, dismissInheritedModalForStep } from './modal-scope.js';
 import { detectImplicitTargets } from './implicit-targets.js';
 import { classifyBlock, describeStatus } from './review-classifier.js';
@@ -436,6 +437,19 @@ export async function executeRoutineAudit(
   if (usesBrowser && options.resetToHome) await resetToHome(client);
   // ADR-021 §2: observador de toasts instalado antes de qualquer navegação (o toast some em poucos segundos)
   if (usesBrowser) await installToastObserver(client).catch(() => undefined);
+  // Fase 5: o 1º passo do Orion TN pressupõe um protocolo já aberto ("Na tela do Protocolo aberto, ..."). Abre um
+  // protocolo existente só em leitura antes de medir; sem protocolo, segue como antes (o classificador trata a
+  // tela pressuposta como dependência de outra rotina).
+  let presupposedRecord: PresupposedRecordOutcome | undefined;
+  const presupposedCtx = usesBrowser ? detectPresupposedRecord(internalSteps[0]) : null;
+  if (presupposedCtx) {
+    presupposedRecord = await openPresupposedRecord(client, presupposedCtx);
+    console.log(
+      presupposedRecord.opened
+        ? `[Registro Pressuposto] ✓ Passo ${presupposedCtx.stepNumber} ("${presupposedCtx.cue}"): ${presupposedRecord.reason} -> ${presupposedRecord.route}`
+        : `[Registro Pressuposto] ⚠ Passo ${presupposedCtx.stepNumber} ("${presupposedCtx.cue}"): nenhum protocolo aberto — ${presupposedRecord.reason}`
+    );
+  }
 
   const stepResults: AuditStepResult[] = [];
   const divergences: SmartLocatorDivergence[] = [];
@@ -669,7 +683,16 @@ export async function executeRoutineAudit(
     const { step: roleStrippedStep, removedRoles } = stripPrerequisiteRoles(originalStep, gate.requirement);
     // ADR-024: "No **Orion TN**, ..." cita o produto, não um elemento de tela
     // Fase 4: idem para o produto ativo do Portal ("Abra o **Orion Caixa**" com `--product "Orion Caixa"`)
-    const { step: manualStep, removed: removedProduct } = stripProductNameTargets(roleStrippedStep, config.portalProduct);
+    const { step: productStrippedStep, removed: removedProduct } = stripProductNameTargets(roleStrippedStep, config.portalProduct);
+    // ADR-042: com o registro pressuposto aberto, "**Protocolo**" no próprio passo é a tela em que a sessão está
+    const presupposedOpenHere =
+      !!presupposedRecord?.opened && !openedOnlyUnsavedForm(presupposedRecord, presupposedCtx) && presupposedRecord.stepNumber === originalStep.stepNumber;
+    const { step: manualStep, removed: removedEntity } = presupposedOpenHere
+      ? stripPresupposedEntityTargets(productStrippedStep, presupposedRecord!.entity)
+      : { step: productStrippedStep, removed: [] as string[] };
+    if (removedEntity.length > 0) {
+      console.log(`   [Registro Pressuposto] "${removedEntity.join('", "')}" é o registro já aberto (${presupposedRecord!.route}), não um alvo de tela; removido da lista de alvos.`);
+    }
     if (removedProduct.length > 0) {
       console.log(`   [Produto Ativo] "${removedProduct.join('", "')}" é o nome do produto em que a sessão já está (${config.portalProduct}), não um alvo de tela; removido da lista de alvos.`);
     }
@@ -1000,8 +1023,10 @@ export async function executeRoutineAudit(
         workerSessionId,
         // ADR-037: contexto da rotina para as Camadas 2 (tela citada sem `>`) e 3 (semântica fechada) da navegação.
         // Lista de opções e alvo implícito nunca navegam por elas.
+        // ADR-042: no passo pressuposto com o registro já aberto, "Na tela do **Protocolo**" / "Na aba **Editor** do
+        // protocolo" descrevem a tela aberta; a Camada 2 navegaria para a listagem e sairia do protocolo.
         menuContext:
-          isOptionsOnly || implicit
+          isOptionsOnly || implicit || presupposedOpenHere
             ? undefined
             : {
                 modulo: parsed.modulo,
@@ -1767,7 +1792,19 @@ export async function executeRoutineAudit(
         ? extractMenuPaths(manualBlockedStep).length > 0 || menuNavBlockedSteps.has(manualBlockedStep.stepNumber)
         : false,
       emptyState: emptyForBlock,
-      seed: { attempted: seedAttempted, reason: seedFailureReason, disabled: !autoSeedEnabled }
+      seed: { attempted: seedAttempted, reason: seedFailureReason, disabled: !autoSeedEnabled },
+      presupposedOpened:
+        presupposedRecord?.opened && !openedOnlyUnsavedForm(presupposedRecord, presupposedCtx) ? { entity: presupposedRecord.entity } : undefined,
+      presupposedUnavailable:
+        presupposedRecord && (!presupposedRecord.opened || openedOnlyUnsavedForm(presupposedRecord, presupposedCtx))
+          ? {
+              entity: presupposedRecord.entity,
+              stepNumber: presupposedRecord.stepNumber,
+              reason: presupposedRecord.opened
+                ? `${presupposedRecord.reason}; só o formulário não gravado abriu, e os cards/abas de trabalho só aparecem após Salvar`
+                : presupposedRecord.reason
+            }
+          : undefined
     });
     reviewStatus = cls.status;
     block = cls.block;
@@ -1897,6 +1934,7 @@ export async function executeRoutineAudit(
     dryRunMutations,
     editorial,
     seededRecords,
+    presupposedRecord,
     extraTags,
     ambiente: config.envLabel,
     reauditHistory: reauditEntry ? mergeHistory(prior, reauditEntry) : undefined,

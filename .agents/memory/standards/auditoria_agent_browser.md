@@ -748,3 +748,26 @@ Passo com `targets.length === 0`, verbo de ação e substantivo de controle: `in
 
 ### 25.5. Testes
 * `portal-product-selection.test.ts` (26), `triage-att-level25.test.ts` (bloco Fase 4) e `modal-scope.test.ts` (7).
+
+---
+
+## 26. Fase 5 (`notas`): Segmento Intermediário Legado, Protocolo Pressuposto e Catálogo Só no Orion TN (ADR-042)
+
+### 26.1. Menu: regra 2a (`menu-canonical.ts`)
+* Na descida a partir do maior prefixo real, antes da chave de folha: 2+ segmentos restantes e a folha final documentada idêntica (sem acento/caixa) a um filho direto único e sem filhos do prefixo → destino = esse filho, `tail: []`, base `generic_leaf_key`, evidência "Segmento intermediário legado". Ex.: `Notas > Orçamento > Orçamento Rápido` → **Notas > Orçamento rápido**; `Notas > Protocolo > Novo Protocolo` → **Notas > Novo protocolo**.
+
+### 26.2. Protocolo pressuposto (`presupposed-record.ts`)
+* `detectPresupposedRecord(primeiroPassoOrionTn)`: *na tela do protocolo / no protocolo / com o protocolo / dentro do protocolo / a partir do protocolo*, sem `>`.
+* `openPresupposedRecord`: `#/protocolo` → `#inputEscrevente` (até 3, ativos primeiro) × Mês de recepção (`findMonthSelect` relocalizado após cada escrevente, `#id`, mês atual regredindo, até 3) → `autoFilterEmptyGrid` (`as_is`) → ação **Alterar**/**Consultar** (`chooseProtocolRowAction`: *Em andamento* > *Lavrado*, evita *Inutilizado*; **Excluir** nunca) → `isProtocolRecordHash` (`#/protocolo/<x>`, exceto `aberto` e `consultaTexto`). Falha → volta ao hash de partida.
+* Executor: log `[Registro Pressuposto]`, `RevisedReportInput.presupposedRecord` → frontmatter `contexto_pressuposto`; `classifyBlock({ presupposedUnavailable })` → regra 6a `[XRX]` com `findObjectProviders(id, 'protocolo')`.
+* `#/protocolo/aberto` é agenda FullCalendar (sem linhas). O **Filtrar** exige Escrevente + Mês juntos. A 1ª rodada falhou por sessão vencida no cliente (`session-util.js` `checkValidSession` → `#/login-a` ao trocar o Escrevente; agora `isSessionActiveInPage` lê `max_session_time_<sigla>` com margem `SESSION_EXPIRY_MARGIN_MS` = 10 min) e pelo `agent-browser select` com seletor de atributo, que responde "Done" sem alterar o select do Angular (agora `#id`).
+
+* Registro aberto no passo pressuposto: `menuContext` indefinido (sem Camadas 2/3) e `stripPresupposedEntityTargets`; `classifyBlock({ presupposedOpened })` pula a regra 6 para a entidade aberta.
+* `resolveHealedGeometry` (fallback `@ref`): `client.scrollIntoView(ref)` → `get box`; caixa fora de 1440×900 recusada; com modal ativo, o centro deve cair no conteúdo do modal com o texto curado.
+
+### 26.3. Raio-X fora do Orion TN
+* `buildAttDiagnosis({ product })`: catálogo de telas (`contexto_catalogo_nivel1`, pistas `screen-catalog`) só quando `product === 'Orion TN'`.
+
+### 26.4. Pré-triagem e testes
+* `phase5-hardware-pretriage.ts [--no-sync] [--list-only]`: D-3.8 e V-7.4.3.
+* `fase5-presupposed-record.test.ts` (5), regra 2a em `adr029-menu-canonical-clusters-prefilter.test.ts`, caso Orion Caixa em `screen-catalog-integration.test.ts`.
