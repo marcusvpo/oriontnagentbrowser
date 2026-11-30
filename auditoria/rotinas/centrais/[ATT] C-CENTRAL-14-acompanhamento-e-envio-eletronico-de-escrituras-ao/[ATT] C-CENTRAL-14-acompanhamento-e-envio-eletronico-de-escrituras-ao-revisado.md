@@ -4,7 +4,7 @@ titulo: 'Acompanhamento e Envio Eletrônico de Escrituras ao Registro de Imóvei
 modulo: centrais
 secao: C
 auditoria_ui:
-  data_execucao: '2026-11-18'
+  data_execucao: '2026-11-30'
   status: atualizacao_editorial
   review_tags: ['ATT']
   carga: read_only
@@ -12,6 +12,14 @@ auditoria_ui:
   versao_homologacao: 'WildFly 22 / Orion 06.04.01'
   ambiente: 'Produtos (homologacao interna Siplan)'
   tipo_bloqueio: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+  contexto_pressuposto:
+    entidade: 'protocolo'
+    passo: 1
+    aberto: true
+    listagem: '#/protocolo'
+    acao_linha: 'alterar'
+    rota: '#/protocolo/alterar/2085'
+    motivo: 'protocolo existente aberto em leitura a partir de Notas > Consultas > Protocolos (escrevente "Erik Marques" + Mês de recepção = "Outubro"; grade sem linhas ao abrir a tela; após acionar "Filtrar" a grade passou a ter 2 linha(s) (nada foi gravado); ação "alterar"); nada foi gravado'
   prints_geradas: 2
   dry_run_mutations: true
   sessao_usuario: 'marcus'
@@ -59,18 +67,141 @@ auditoria_ui:
         tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
       notas_editoriais_reconfirmadas: 0
       notas_editoriais_nao_reconfirmadas: 0
+    - data: '2026-11-30'
+      ambiente_anterior: 'Produtos (homologacao interna Siplan)'
+      ambiente_atual: 'Produtos (homologacao interna Siplan)'
+      status_anterior: 'atualizacao_editorial'
+      tags_anteriores: ['ATT']
+      status_atual: 'atualizacao_editorial'
+      tags_atuais: ['ATT']
+      bloqueio_superado: false
+      bloqueio_anterior:
+        passo: 2
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+        motivo: 'No passo 2, o manual cita "Integração Externa / ONR - SAEC", que não foram localizados na tela auditada (nenhum dos elementos citados). A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilé'
+      bloqueio_atual:
+        passo: 2
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+      notas_editoriais_reconfirmadas: 0
+      notas_editoriais_nao_reconfirmadas: 0
   diagnostico_tela_att:
     passo: 2
-    capturado_em: '2026-11-18T02:02:35.142Z'
-    rota: '#/inicio'
+    capturado_em: '2026-11-30T20:51:14.933Z'
+    rota: '#/protocolo/alterar/2085'
     titulo_painel: 'OrionTN - Tabelionatos de Notas'
     em_modal: false
-    secoes: []
+    secoes: ['Protocolo - 1710 - Em andamento']
     abas: []
     campos:
-      - rotulo: 'Pesquise aqui o nome da tela que deseja acessar. Atalho: CTRL + B'
+      - rotulo: 'Livro'
         tipo: 'text'
-    botoes: ['Clique aqui para ativar agora']
+      - rotulo: 'Folha inicial'
+        tipo: 'text'
+      - rotulo: 'Compl. Folha Inicial'
+        tipo: 'text'
+      - rotulo: 'Folha final'
+        tipo: 'text'
+      - rotulo: 'Compl. Folha Final'
+        tipo: 'text'
+      - rotulo: 'ckbToggleDadosProtocolo'
+        tipo: 'checkbox'
+      - rotulo: 'Protocolo'
+        tipo: 'text'
+      - rotulo: 'Data recepção'
+        tipo: 'text'
+      - rotulo: 'Status'
+        tipo: 'text'
+      - rotulo: 'Situação'
+        tipo: 'select'
+      - rotulo: 'Recibo'
+        tipo: 'text'
+      - rotulo: 'Data recibo'
+        tipo: 'text'
+      - rotulo: 'Data 1ª lavratura'
+        tipo: 'text'
+      - rotulo: 'Escrevente'
+        tipo: 'select'
+      - rotulo: 'Espécie'
+        tipo: 'select'
+      - rotulo: 'Natureza'
+        tipo: 'select'
+      - rotulo: 'Status do ato'
+        tipo: 'select'
+      - rotulo: 'Tipo invalidação ato'
+        tipo: 'select'
+      - rotulo: 'Data do contrato'
+        tipo: 'text'
+      - rotulo: 'Escrevente assinante (Substituto):'
+        tipo: 'select'
+      - rotulo: 'Auxiliar do escrevente:'
+        tipo: 'select'
+      - rotulo: 'Escrevente que colheu as assinaturas'
+        tipo: 'select'
+      - rotulo: 'Pessoa física'
+        tipo: 'radio'
+      - rotulo: 'Pessoa jurídica'
+        tipo: 'radio'
+      - rotulo: 'Mensalista'
+        tipo: 'radio'
+      - rotulo: 'CPF ou CIN'
+        tipo: 'text'
+      - rotulo: 'Nome'
+        tipo: 'text'
+      - rotulo: 'Tomador'
+        tipo: 'checkbox'
+      - rotulo: 'Informar intermediador'
+        tipo: 'checkbox'
+      - rotulo: 'Tipo de endereço'
+        tipo: 'select'
+      - rotulo: 'CEP'
+        tipo: 'text'
+      - rotulo: 'Logradouro'
+        tipo: 'text'
+      - rotulo: 'Número'
+        tipo: 'text'
+      - rotulo: 'Complemento'
+        tipo: 'text'
+      - rotulo: 'Bairro'
+        tipo: 'text'
+      - rotulo: 'País'
+        tipo: 'select'
+      - rotulo: 'UF'
+        tipo: 'select'
+      - rotulo: 'Cidade'
+        tipo: 'text'
+      - rotulo: 'Cód. IBGE'
+        tipo: 'text'
+      - rotulo: 'Tipo de telefone'
+        tipo: 'select'
+      - rotulo: 'Telefone'
+        tipo: 'text'
+      - rotulo: 'Tipo de e-mail'
+        tipo: 'select'
+      - rotulo: 'E-mail'
+        tipo: 'text'
+      - rotulo: 'Observação'
+        tipo: 'textarea'
+      - rotulo: 'ckbToggleDadosComunicacaoId'
+        tipo: 'checkbox'
+      - rotulo: 'ckbToggleDadosParteProtocolo'
+        tipo: 'checkbox'
+      - rotulo: 'ckbToggleCadastrarImovelId'
+        tipo: 'checkbox'
+      - rotulo: 'ckbToggleCadastrarBemEDireitoId'
+        tipo: 'checkbox'
+      - rotulo: 'Vigência'
+        tipo: 'select'
+      - rotulo: 'Número da guia'
+        tipo: 'text'
+      - rotulo: 'ckbToggleCustasProtocolo'
+        tipo: 'checkbox'
+      - rotulo: 'ckbToggleDepositoPrevioProtocolo'
+        tipo: 'checkbox'
+      - rotulo: 'ckbToggleEnquadramentoCOAFProtocolo'
+        tipo: 'checkbox'
+      - rotulo: 'ckbToggleEditor'
+        tipo: 'checkbox'
+    botoes: []
     alvos_do_passo: ['Integração Externa / ONR - SAEC']
     correspondencias_sugeridas: []
     alvos_sem_correspondencia: ['Integração Externa / ONR - SAEC']
@@ -85,9 +216,9 @@ auditoria_ui:
 > **Motivo Técnico:** No passo 2, o manual cita "Integração Externa / ONR - SAEC", que não foram localizados na tela auditada (nenhum dos elementos citados). A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilégio. A Exploração Investigativa varreu a tela e não encontrou gatilho revelador seguro a testar: nenhuma aba interna inativa, nenhum painel recolhido, nenhum botão de abertura (Alterar, Editar, Adicionar, Novo, Avançado, Filtros) e nenhum seletor condicional com afinidade ao elemento. O recurso não existe nesta tela na versão atual do Orion TN: defasagem editorial do manual. Itens de nome relacionado existem em outro ponto da navegação: Integração (apenas pista, não validados como equivalentes). Pela Regra da Evidência Estrita, o texto original foi preservado e nada foi reescrito.
 
 > [!TIP] **Raio-X da Tela Atual (Subsídio para Atualização do Manual):**
-> Tela alcançada no passo 2: rota **#/inicio**, título **OrionTN - Tabelionatos de Notas**. Leitura ao vivo do DOM; nada foi acionado.
-> * **Campos:** **Pesquise aqui o nome da tela que deseja acessar. Atalho: CTRL + B**.
-> * **Botões:** **Clique aqui para ativar agora**.
+> Tela alcançada no passo 2: rota **#/protocolo/alterar/2085**, título **OrionTN - Tabelionatos de Notas**. Leitura ao vivo do DOM; nada foi acionado.
+> * **Seções visíveis:** **Protocolo - 1710 - Em andamento**.
+> * **Campos:** **Livro**, **Folha inicial**, **Compl. Folha Inicial**, **Folha final**, **Compl. Folha Final**, **ckbToggleDadosProtocolo**, **Protocolo**, **Data recepção**, **Status**, **Situação**, **Recibo**, **Data recibo**, **Data 1ª lavratura**, **Escrevente**, **Espécie**, **Natureza**, **Status do ato**, **Tipo invalidação ato**, **Data do contrato**, **Escrevente assinante (Substituto):**, **Auxiliar do escrevente:**, **Escrevente que colheu as assinaturas**, **Pessoa física**, **Pessoa jurídica**, **Mensalista** (+29).
 > * **Sem correspondência funcional na tela:** **Integração Externa / ONR - SAEC**.
 > * Sugestão de reescrita: **Integração Externa / ONR - SAEC** não tem correspondente funcional nesta tela; avaliar a remoção do trecho ou confirmar com Produtos onde a função foi movida. O texto original do manual foi preservado nesta rotina.
 > * **Referência visual:** passo-02.png (tela exata no momento do bloqueio).

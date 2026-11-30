@@ -4,14 +4,20 @@ titulo: 'Inconsistência no Envio de Atos ao SIGNO por Omissão Cadastral de Cô
 modulo: geral
 secao: C
 auditoria_ui:
-  data_execucao: '2026-11-27'
+  data_execucao: '2026-11-30'
   status: atualizacao_editorial
   review_tags: ['ATT']
   carga: mutation
-  worker_id: 'worker-2'
+  worker_id: 'worker-3'
   versao_homologacao: 'WildFly 22 / Orion 06.04.01'
   ambiente: 'Produtos (homologacao interna Siplan)'
   tipo_bloqueio: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+  contexto_pressuposto:
+    entidade: 'protocolo'
+    passo: 2
+    aberto: true
+    rota: '#/protocolo/cadastrar'
+    motivo: 'a sessão já estava na tela de um protocolo'
   prints_geradas: 2
   dry_run_mutations: true
   sessao_usuario: 'marcus'
@@ -31,12 +37,36 @@ auditoria_ui:
         alvo_documentado: 'Notas > Protocolo'
         elemento_real: 'Notas > Protocolos'
         camada: menu_path_resolution
-        confianca: 0.88
+        confianca: 0.9
         texto_alterado: false
-        evidencia: 'menu-tree | [data-orion-audit-menu-mmwzgg57d3f8zm3-18] | x=503, y=67, 183x21'
+        evidencia: 'menu-tree | [data-orion-audit-menu-mmx3oto6d2q5cjs-18] | x=503, y=67, 183x21'
+  historico_reauditoria:
+    - data: '2026-11-30'
+      ambiente_anterior: 'Produtos (homologacao interna Siplan)'
+      ambiente_atual: 'Produtos (homologacao interna Siplan)'
+      status_anterior: 'atualizacao_editorial'
+      tags_anteriores: ['ATT']
+      status_atual: 'atualizacao_editorial'
+      tags_atuais: ['ATT']
+      bloqueio_superado: false
+      bloqueio_anterior:
+        passo: 2
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+        motivo: 'No passo 2, o manual cita "Partes", "Alterar", que não foram localizados na tela auditada (nenhum dos elementos citados). A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilégio. A Explora'
+      bloqueio_atual:
+        passo: 2
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+      curas_reaproveitadas:
+        - passo: 1
+          alvo: 'Notas > Protocolo'
+          real: 'Notas > Protocolos'
+          confirmada_ao_vivo: true
+          usada_como_dica: true
+      notas_editoriais_reconfirmadas: 0
+      notas_editoriais_nao_reconfirmadas: 0
   diagnostico_tela_att:
     passo: 2
-    capturado_em: '2026-11-27T20:51:46.854Z'
+    capturado_em: '2026-11-30T20:00:08.666Z'
     rota: '#/protocolo/cadastrar'
     titulo_painel: 'OrionTN - Tabelionatos de Notas'
     em_modal: false
@@ -174,7 +204,7 @@ O barramento nacional do SIGNO (Colégio Notarial do Brasil) executa validaçõe
 1. No Orion TN, acesse **Notas** > submenu **Protocolo** e abra o ato rejeitado.
    [aqui vai a print "passo-01.png"]
    > [!NOTE] **Demarcações na print:** (1) **Notas** · (2) **Protocolos**
-   > [!NOTE] **Divergência de caminho de menu (Auto-Cura de Rota):** O manual documentava o caminho **"Notas > Protocolo"**, porém na versão atual do Orion TN a tela fica em **"Notas > Protocolos"** (confiança: 88% — Equivalência de folha: "Protocolo" ≡ "Protocolos" (mesma chave de folha sob "Notas")). O texto do manual não foi alterado.
+   > [!NOTE] **Divergência de caminho de menu (Auto-Cura de Rota):** O manual documentava o caminho **"Notas > Protocolo"**, porém na versão atual do Orion TN a tela fica em **"Notas > Protocolos"** (confiança: 90% — Rota comprovada numa auditoria anterior e reconfirmada na árvore de navegação real desta execução). O texto do manual não foi alterado.
 2. Clique na aba **Partes**, selecione o participante qualificado como casado(a) e clique em **Alterar**.
    [aqui vai a print "passo-02.png"]
    > [!WARNING] **Bloqueio de auditoria neste passo:** Elemento visual [Partes, Alterar] não localizado no DOM nem na Árvore de Acessibilidade; a tela não tem gatilho revelador seguro a testar
@@ -186,3 +216,9 @@ O barramento nacional do SIGNO (Colégio Notarial do Brasil) executa validaçõe
 8. Acesse o menu **Comunicações** > **SIGNO / Selo Digital**, selecione o protocolo na grade de pendências e clique no botão **Reprocessar e Transmitir**.
 
 * **Dica: Sempre preencha a qualificação cadastral das partes pelas abas formais do protocolo em vez de confiar apenas em inserções manuais no corpo do editor de texto da minuta.**
+
+#### Evolução da Reauditoria
+* **Ambiente:** Produtos (homologacao interna Siplan) → Produtos (homologacao interna Siplan)
+* **Status:** [ATT] atualizacao_editorial → [ATT] atualizacao_editorial
+* **Bloqueio anterior:** passo 2 — Defasagem Editorial do Manual (Recurso Inexistente na Tela): No passo 2, o manual cita "Partes", "Alterar", que não foram localizados na tela auditada (nenhum dos elementos citados). A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilégio. A Explora → **mantido** (agora: passo 2, Defasagem Editorial do Manual (Recurso Inexistente na Tela))
+* **Cura reaproveitada (passo 1):** "Notas > Protocolo" → "Notas > Protocolos" — reconfirmada ao vivo nesta execução (a dica anterior localizou o nó)

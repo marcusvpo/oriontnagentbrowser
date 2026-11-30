@@ -4,7 +4,7 @@ titulo: 'Rejeição Cadastral em Centrais Notariais em Atos sem Imóvel ou com P
 modulo: notas
 secao: C
 auditoria_ui:
-  data_execucao: '2026-11-27'
+  data_execucao: '2026-11-30'
   status: atualizacao_editorial
   review_tags: ['ATT']
   carga: read_only
@@ -12,19 +12,33 @@ auditoria_ui:
   versao_homologacao: 'WildFly 22 / Orion 06.04.01'
   ambiente: 'Produtos (homologacao interna Siplan)'
   tipo_bloqueio: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
-  prints_geradas: 1
+  prints_geradas: 2
   dry_run_mutations: true
   sessao_usuario: 'marcus'
   sessao_perfil_pleno: true
+  exploracao_investigativa:
+    - passo: 2
+      alvos_ausentes: ['Divórcio Direto S/ Imóvel']
+      alvos_revelados: []
+      resultado: gatilhos_esgotados
+      gatilhos_na_tela: 1
+      seletores_sem_afinidade_descartados: 0
+      estado_restaurado: true
+      gatilhos_testados:
+        - tipo: button
+          rotulo: 'Adicionar'
+          deduzido_do_dom: false
+          resultado: sem_efeito
   auto_cura:
     acionada: true
     divergencias_detectadas:
       - passo: 1
         alvo_documentado: 'Configurações > Cadastros Auxiliares > Naturezas de Atos'
-        elemento_real: '(não localizado na tela)'
-        camada: target_not_found
-        confianca: 0
+        elemento_real: 'Configurações > Cadastros auxiliares > Natureza'
+        camada: menu_path_resolution
+        confianca: 0.9
         texto_alterado: false
+        evidencia: 'menu-tree | [data-orion-audit-menu-mmx3rl3bpafqjum-108] | x=659, y=254, 191x21'
   historico_reauditoria:
     - data: '2026-11-27'
       ambiente_anterior: 'Produtos (homologacao interna Siplan)'
@@ -42,52 +56,85 @@ auditoria_ui:
         tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
       notas_editoriais_reconfirmadas: 0
       notas_editoriais_nao_reconfirmadas: 0
+    - data: '2026-11-30'
+      ambiente_anterior: 'Produtos (homologacao interna Siplan)'
+      ambiente_atual: 'Produtos (homologacao interna Siplan)'
+      status_anterior: 'atualizacao_editorial'
+      tags_anteriores: ['ATT']
+      status_atual: 'atualizacao_editorial'
+      tags_atuais: ['ATT']
+      bloqueio_superado: false
+      bloqueio_anterior:
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+        motivo: 'No passo 1, o manual cita um caminho de menu que não existe na versão atual. A tela alcançada por equivalência canônica explícita (Camada 1) ("Configurações > Cadastros Auxiliares > Naturezas de Atos" -> "Configurações > Cadastros auxiliares > Natureza" (#/natureza)) não contém "Divórcio Direto S/ I'
+      bloqueio_atual:
+        passo: 2
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+      notas_editoriais_reconfirmadas: 0
+      notas_editoriais_nao_reconfirmadas: 0
   diagnostico_tela_att:
-    passo: 1
-    capturado_em: '2026-11-27T03:04:50.768Z'
-    rota: '#/inicio'
+    passo: 2
+    capturado_em: '2026-11-30T21:17:28.073Z'
+    rota: '#/natureza'
     titulo_painel: 'OrionTN - Tabelionatos de Notas'
     em_modal: false
-    secoes: []
+    secoes: ['Natureza']
     abas: []
     campos:
-      - rotulo: 'Pesquise aqui o nome da tela que deseja acessar. Atalho: CTRL + B'
+      - rotulo: 'Espécie'
+        tipo: 'select'
+      - rotulo: 'Natureza'
         tipo: 'text'
-    botoes: ['Clique aqui para ativar agora']
-    alvos_do_passo: []
+      - rotulo: 'Comunicação'
+        tipo: 'select'
+      - rotulo: 'Informa livro e folhas'
+        tipo: 'select'
+      - rotulo: 'Repetir livro e folhas'
+        tipo: 'select'
+      - rotulo: 'Inativos'
+        tipo: 'checkbox'
+      - rotulo: 'totalPorPagina'
+        tipo: 'select'
+    botoes: ['Filtrar', 'Limpar', 'Adicionar', 'Voltar']
+    alvos_do_passo: ['Divórcio Direto S/ Imóvel']
     correspondencias_sugeridas: []
-    alvos_sem_correspondencia: []
+    alvos_sem_correspondencia: ['Divórcio Direto S/ Imóvel']
     contexto_catalogo_nivel1:
-      id_tela: '016'
-      menu: 'Notas > Orçamento rápido'
-      rota: '#/inicio'
+      id_tela: '089'
+      menu: 'Configurações > Cadastros auxiliares > Natureza'
+      rota: '#/natureza'
       nivel: 2
       estado_nivel2: 'explored'
       abas: []
-      secoes: ['Orçamento rápido Vigência 08/01/2026 02/01/2026 08/01/2025 08/01/2024 11/02/2023 07/01/2022', 'Orçamento rápido', 'Dados do solicitante', 'Custas', 'R$ 362,98', 'Outros serviços']
-      tabelas: ['Item', 'Descrição', 'Qtd. Adicional', 'Cálculo', 'Base de cálculo', 'UF', 'Cidade', '%ITBI', 'ITBI', 'Registro de Imóveis', 'Tabelião', 'Estado', 'SEFAZ', 'ISS', 'M. Público', 'Reg. Civil', 'T.J', 'Sta. Casa', 'Total', 'Serviço', 'Quantidade', 'Valor un.', 'Valor total']
-    print_contexto: 'passo-01.png'
+      secoes: ['Natureza']
+      tabelas: ['Espécie', 'Natureza', 'Status', 'Informa livro e folha', 'Repetir livro e folhas', 'Imóvel', 'Comunicações']
+      alvos_ausentes_nivel2: ['Divórcio Direto S/ Imóvel']
+    sugestao_reescrita: 'Sugestão de reescrita: Divórcio Direto S/ Imóvel não tem correspondente funcional nesta tela; avaliar a remoção do trecho ou confirmar com Produtos onde a função foi movida.'
+    print_contexto: 'passo-02.png'
 ---
 
 > [!CAUTION]
 > **ROTINA QUE REQUER REVISÃO HUMANA ([ATT]):**  
 > A auditoria automática foi interrompida: **Defasagem Editorial do Manual (Recurso Inexistente na Tela)**.
 >
-> **Motivo Técnico:** No passo 1, o manual cita um caminho de menu que não existe na versão atual. A tela alcançada por equivalência canônica explícita (Camada 1) ("Configurações > Cadastros Auxiliares > Naturezas de Atos" -> "Configurações > Cadastros auxiliares > Natureza" (#/natureza)) não contém "Divórcio Direto S/ Imóvel", citado(s) nos passos seguintes: a equivalência foi descartada e a tela restaurada (Camada 4, coerência pós-pouso). Elementos lidos na tela alcançada: "OrionTN - Tabelionatos de Notas", "Natureza", "Espécie", "Comunicação", "Informa livro e folhas", "Repetir livro e folhas", "Imóvel", "Inativos", "Filtrar", "Limpar", "Status", "Informa livro e folha", "Comunicações", "Adicionar", "Voltar". Pela Regra da Evidência Estrita, o texto original foi preservado e nada foi reescrito.
+> **Motivo Técnico:** No passo 2, o manual cita "Divórcio Direto S/ Imóvel", que não foram localizados na tela auditada (nenhum dos elementos citados). A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilégio. Antes do bloqueio, a Exploração Investigativa acionou 1 de 1 gatilho(s) revelador(es) seguro(s) da tela (botão "Adicionar"); nenhum revelou o elemento, e o estado da tela foi restaurado. O recurso não existe nesta tela na versão atual do Orion TN: defasagem editorial do manual. Pela Regra da Evidência Estrita, o texto original foi preservado e nada foi reescrito.
 
 > [!TIP] **Raio-X da Tela Atual (Subsídio para Atualização do Manual):**
-> Tela alcançada no passo 1: rota **#/inicio**, título **OrionTN - Tabelionatos de Notas**. Leitura ao vivo do DOM; nada foi acionado.
-> * **Campos:** **Pesquise aqui o nome da tela que deseja acessar. Atalho: CTRL + B**.
-> * **Botões:** **Clique aqui para ativar agora**.
-> * **Caminho de menu:** o passo cita um caminho de navegação; a evidência lida da árvore de menus consta no motivo do bloqueio e a rota não foi adivinhada.
-> * **Contexto do Catálogo Nível 2 (`016`, consultivo):** tela **Notas > Orçamento rápido** | tabelas: **Item**, **Descrição**, **Qtd. Adicional**, **Cálculo**, **Base de cálculo**.
-> * **Referência visual:** passo-01.png (tela exata no momento do bloqueio).
+> Tela alcançada no passo 2: rota **#/natureza**, título **OrionTN - Tabelionatos de Notas**. Leitura ao vivo do DOM; nada foi acionado.
+> * **Seções visíveis:** **Natureza**.
+> * **Campos:** **Espécie**, **Natureza**, **Comunicação**, **Informa livro e folhas**, **Repetir livro e folhas**, **Inativos**, **totalPorPagina**.
+> * **Botões:** **Filtrar** (desabilitado), **Limpar**, **Adicionar**, **Voltar**.
+> * **Sem correspondência funcional na tela:** **Divórcio Direto S/ Imóvel**.
+> * **Contexto do Catálogo Nível 2 (`089`, consultivo):** tela **Configurações > Cadastros auxiliares > Natureza** | tabelas: **Espécie**, **Natureza**, **Status**, **Informa livro e folha**, **Repetir livro e folhas**.
+> * **Ausentes em toda a tela (incluindo sub-estados L2):** **Divórcio Direto S/ Imóvel** (candidatos fortes a remoção/renomeação no manual).
+> * Sugestão de reescrita: **Divórcio Direto S/ Imóvel** não tem correspondente funcional nesta tela; avaliar a remoção do trecho ou confirmar com Produtos onde a função foi movida. O texto original do manual foi preservado nesta rotina.
+> * **Referência visual:** passo-02.png (tela exata no momento do bloqueio).
 
 #### Descrição:
 Quando um ato de separação ou divórcio não envolve bens imóveis, a utilização da natureza padrão de divórcio gera rejeição na central por ausência de dados do bem. Da mesma forma, estrangeiros exigem indicação de UF específica.
 
 #### Roteiro Técnico para Execução Manual:
-1. Abrir a barra de menus do Orion TN no ambiente de homologação e localizar onde a tela do passo 1 fica na versão atual.
+1. Abrir a tela do passo 2 no ambiente de homologação e confirmar onde o recurso ficou na versão atual do Orion TN.
 2. Reescrever o passo no manual com o caminho real e reexecutar a auditoria.
 
 * **Regra da Evidência Estrita:** O passo a passo abaixo é o texto original do manual, preservado sem nenhuma alteração.
@@ -96,9 +143,12 @@ Quando um ato de separação ou divórcio não envolve bens imóveis, a utiliza�
 1. No **Orion TN**, acesse **Configurações > Cadastros Auxiliares > Naturezas de Atos**.
    [aqui vai a print "passo-01.png"]
    > [!NOTE] **Demarcações na print:** (1) **Configurações** · (2) **Cadastros auxiliares** · (3) **Natureza**
-   > [!WARNING] **Alvo sem evidência na tela:** O manual cita **"Configurações > Cadastros Auxiliares > Naturezas de Atos"**, que não foi localizado na tela auditada do Orion TN. O texto do manual não foi alterado; revisar o nome do elemento.
-   > [!WARNING] **Bloqueio de auditoria neste passo:** Cura de navegação descartada pela coerência pós-pouso: A tela alcançada por equivalência canônica explícita (Camada 1) ("Configurações > Cadastros Auxiliares > Naturezas de Atos" -> "Configurações > Cadastros auxiliares > Natureza" (#/natureza)) não contém "Divórcio Direto S/ Imóvel", citado(s) nos passos seguintes: a equivalência foi descartada e a tela restaurada (Camada 4, coerência pós-pouso). Elementos lidos na tela alcançada: "OrionTN - Tabelionatos de Notas", "Natureza", "Espécie", "Comunicação", "Informa livro e folhas", "Repetir livro e folhas", "Imóvel", "Inativos", "Filtrar", "Limpar", "Status", "Informa livro e folha", "Comunicações", "Adicionar", "Voltar".
+   > [!NOTE] **Divergência de caminho de menu (Auto-Cura de Rota):** O manual documentava o caminho **"Configurações > Cadastros Auxiliares > Naturezas de Atos"**, porém na versão atual do Orion TN a tela fica em **"Configurações > Cadastros auxiliares > Natureza"** (confiança: 90% — Equivalência canônica "Configurações > Cadastros Auxiliares > Naturezas de Atos" -> "Configurações > Cadastros auxiliares > Natureza": "Natureza" é o único irmão em Cadastros auxiliares com o radical natureza (tela #/natureza: Espécie, Natureza, Comunicação)). O texto do manual não foi alterado.
+   > [!NOTE] **Tela sem dados (Evidência de Tela):** mensagem da tela: "Não existem protocolo cadastrados.".
 2. Crie ou selecione a natureza específica **Divórcio Direto S/ Imóvel** e, na aba de integrações, desmarque a exigência de bens imobiliários.
+   [aqui vai a print "passo-02.png"]
+   > [!NOTE] **Tela sem dados (Evidência de Tela):** mensagem da tela: "Não existem protocolo cadastrados.".
+   > [!WARNING] **Bloqueio de auditoria neste passo:** Elemento visual [Divórcio Direto S/ Imóvel] não localizado no DOM nem na Árvore de Acessibilidade, nem após 1 gatilho(s) revelador(es) seguro(s)
 3. No protocolo do ato (menu **Notas > Protocolo**):
 4. Se houver recibo emitido, estorne-o no **Orion Caixa** para liberar a alteração do protocolo.
 5. Altere a natureza do ato para a nova opção configurada sem imóvel.
@@ -110,4 +160,4 @@ Quando um ato de separação ou divórcio não envolve bens imóveis, a utiliza�
 #### Evolução da Reauditoria
 * **Ambiente:** Produtos (homologacao interna Siplan) → Produtos (homologacao interna Siplan)
 * **Status:** [ATT] atualizacao_editorial → [ATT] atualizacao_editorial
-* **Bloqueio anterior:** passo não registrado — Defasagem Editorial do Manual (Recurso Inexistente na Tela): No passo 1, o manual cita um caminho de menu que não existe na versão atual. A tela alcançada por equivalência canônica explícita (Camada 1) ("Configurações > Cadastros Auxiliares > Naturezas de Atos" -> "Configurações > Cadastros auxiliares > Natureza" (#/natureza)) não contém "Divórcio Direto S/ I → **mantido** (agora: passo 1, Defasagem Editorial do Manual (Recurso Inexistente na Tela))
+* **Bloqueio anterior:** passo não registrado — Defasagem Editorial do Manual (Recurso Inexistente na Tela): No passo 1, o manual cita um caminho de menu que não existe na versão atual. A tela alcançada por equivalência canônica explícita (Camada 1) ("Configurações > Cadastros Auxiliares > Naturezas de Atos" -> "Configurações > Cadastros auxiliares > Natureza" (#/natureza)) não contém "Divórcio Direto S/ I → **mantido** (agora: passo 2, Defasagem Editorial do Manual (Recurso Inexistente na Tela))

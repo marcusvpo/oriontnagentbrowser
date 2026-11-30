@@ -4,11 +4,11 @@ titulo: 'Persistência Estruturada de Metadados e Validação de Lote Mensal par
 modulo: geral
 secao: C
 auditoria_ui:
-  data_execucao: '2026-11-27'
+  data_execucao: '2026-11-30'
   status: dependencia_cruzada_rotina
   review_tags: ['CCC', 'XRX']
   carga: mutation
-  worker_id: 'worker-2'
+  worker_id: 'worker-1'
   versao_homologacao: 'WildFly 22 / Orion 06.04.01'
   ambiente: 'Produtos (homologacao interna Siplan)'
   tipo_bloqueio: 'Dependência Cruzada de Rotina'
@@ -16,6 +16,12 @@ auditoria_ui:
     - passo: 8
       portal: 'Receita Federal'
   rotinas_pre_requisito: ['R-8.0', 'C-ATOS-04']
+  contexto_pressuposto:
+    entidade: 'protocolo'
+    passo: 2
+    aberto: true
+    rota: '#/protocolo/cadastrar'
+    motivo: 'a sessão já estava na tela de um protocolo'
   prints_geradas: 2
   dry_run_mutations: true
   sessao_usuario: 'marcus'
@@ -35,9 +41,33 @@ auditoria_ui:
         alvo_documentado: 'Notas > Protocolo'
         elemento_real: 'Notas > Protocolos'
         camada: menu_path_resolution
-        confianca: 0.88
+        confianca: 0.9
         texto_alterado: false
-        evidencia: 'menu-tree | [data-orion-audit-menu-mmwzgp5569unpsd-18] | x=503, y=67, 183x21'
+        evidencia: 'menu-tree | [data-orion-audit-menu-mmx3p2tnrap4xeo-18] | x=503, y=67, 183x21'
+  historico_reauditoria:
+    - data: '2026-11-30'
+      ambiente_anterior: 'Produtos (homologacao interna Siplan)'
+      ambiente_atual: 'Produtos (homologacao interna Siplan)'
+      status_anterior: 'dependencia_cruzada_rotina'
+      tags_anteriores: ['CCC', 'XRX']
+      status_atual: 'dependencia_cruzada_rotina'
+      tags_atuais: ['CCC', 'XRX']
+      bloqueio_superado: false
+      bloqueio_anterior:
+        passo: 2
+        tipo: 'Dependência Cruzada de Rotina'
+        motivo: 'O manual trabalha sobre um escritura que precisa existir antes (criado em outra rotina) e o alvo do passo 2 não estava na tela. Rotinas que o criam: R-8.0 — Gerar Orçamento Completo de Escrituras e Atos Notariais; C-ATOS-04 — Parametrização e Inclusão de Custas Especiais para Escrituras COHAB / CDHU'
+      bloqueio_atual:
+        passo: 2
+        tipo: 'Dependência Cruzada de Rotina'
+      curas_reaproveitadas:
+        - passo: 1
+          alvo: 'Notas > Protocolo'
+          real: 'Notas > Protocolos'
+          confirmada_ao_vivo: true
+          usada_como_dica: true
+      notas_editoriais_reconfirmadas: 0
+      notas_editoriais_nao_reconfirmadas: 0
 ---
 
 > [!CAUTION]
@@ -64,7 +94,7 @@ O preenchimento descritivo da minuta não alimenta automaticamente a estrutura d
 1. No Orion TN, acesse o menu **Notas** > **Protocolo** e abra a escritura imobiliária.
    [aqui vai a print "passo-01.png"]
    > [!NOTE] **Demarcações na print:** (1) **Notas** · (2) **Protocolos**
-   > [!NOTE] **Divergência de caminho de menu (Auto-Cura de Rota):** O manual documentava o caminho **"Notas > Protocolo"**, porém na versão atual do Orion TN a tela fica em **"Notas > Protocolos"** (confiança: 88% — Equivalência de folha: "Protocolo" ≡ "Protocolos" (mesma chave de folha sob "Notas")). O texto do manual não foi alterado.
+   > [!NOTE] **Divergência de caminho de menu (Auto-Cura de Rota):** O manual documentava o caminho **"Notas > Protocolo"**, porém na versão atual do Orion TN a tela fica em **"Notas > Protocolos"** (confiança: 90% — Rota comprovada numa auditoria anterior e reconfirmada na árvore de navegação real desta execução). O texto do manual não foi alterado.
 2. Navegue até a aba **DOI / Obrigações Fiscais**.
    [aqui vai a print "passo-02.png"]
    > [!WARNING] **Bloqueio de auditoria neste passo:** Elemento visual [DOI / Obrigações Fiscais] não localizado no DOM nem na Árvore de Acessibilidade; a tela não tem gatilho revelador seguro a testar
@@ -81,3 +111,9 @@ O preenchimento descritivo da minuta não alimenta automaticamente a estrutura d
    > [!IMPORTANT] **Etapa Externa (Fora do Orion TN):** este passo ocorre em ambiente externo ao Orion TN (**Receita Federal**). O agente não executou a ação nem fotografou a tela, para não gerar evidência falsa; o texto original do manual foi preservado e a validação desta etapa é humana.
 
 * **Dica: Gere o lote preliminar da DOI até o dia 20 de cada mês para ter tempo hábil de sanar eventuais cadastros incompletos antes do prazo final da Receita no último dia útil.**
+
+#### Evolução da Reauditoria
+* **Ambiente:** Produtos (homologacao interna Siplan) → Produtos (homologacao interna Siplan)
+* **Status:** [CCC][XRX] dependencia_cruzada_rotina → [CCC][XRX] dependencia_cruzada_rotina
+* **Bloqueio anterior:** passo 2 — Dependência Cruzada de Rotina: O manual trabalha sobre um escritura que precisa existir antes (criado em outra rotina) e o alvo do passo 2 não estava na tela. Rotinas que o criam: R-8.0 — Gerar Orçamento Completo de Escrituras e Atos Notariais; C-ATOS-04 — Parametrização e Inclusão de Custas Especiais para Escrituras COHAB / CDHU → **mantido** (agora: passo 2, Dependência Cruzada de Rotina)
+* **Cura reaproveitada (passo 1):** "Notas > Protocolo" → "Notas > Protocolos" — reconfirmada ao vivo nesta execução (a dica anterior localizou o nó)

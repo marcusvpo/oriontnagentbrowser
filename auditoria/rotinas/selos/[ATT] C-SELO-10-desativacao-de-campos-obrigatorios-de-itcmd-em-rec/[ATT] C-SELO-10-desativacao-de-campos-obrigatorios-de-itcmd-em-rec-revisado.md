@@ -4,11 +4,11 @@ titulo: 'Desativação de Campos Obrigatórios de ITCMD em Recibos e Protocolos'
 modulo: selos
 secao: C
 auditoria_ui:
-  data_execucao: '2026-11-18'
+  data_execucao: '2026-11-30'
   status: atualizacao_editorial
   review_tags: ['ATT']
   carga: mutation
-  worker_id: 'worker-3'
+  worker_id: 'worker-4'
   versao_homologacao: 'WildFly 22 / Orion 06.04.01'
   ambiente: 'Produtos (homologacao interna Siplan)'
   tipo_bloqueio: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
@@ -32,13 +32,6 @@ auditoria_ui:
   auto_cura:
     acionada: true
     divergencias_detectadas:
-      - passo: 1
-        alvo_documentado: 'Configurações > Cadastros Auxiliares > Naturezas de Atos'
-        elemento_real: 'Configurações > Cadastros auxiliares > Natureza'
-        camada: menu_path_resolution
-        confianca: 0.9
-        texto_alterado: false
-        evidencia: 'menu-tree | [data-orion-audit-menu-mmwlj3r691ocg0c-108] | x=659, y=254, 191x21'
       - passo: 2
         alvo_documentado: 'Compra e Venda Pura'
         elemento_real: '(não localizado na tela)'
@@ -102,9 +95,31 @@ auditoria_ui:
           usada_como_dica: false
       notas_editoriais_reconfirmadas: 0
       notas_editoriais_nao_reconfirmadas: 0
+    - data: '2026-11-30'
+      ambiente_anterior: 'Produtos (homologacao interna Siplan)'
+      ambiente_atual: 'Produtos (homologacao interna Siplan)'
+      status_anterior: 'atualizacao_editorial'
+      tags_anteriores: ['ATT']
+      status_atual: 'atualizacao_editorial'
+      tags_atuais: ['ATT']
+      bloqueio_superado: false
+      bloqueio_anterior:
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+        motivo: 'No passo 2, o manual cita "Compra e Venda Pura", que não foi localizado na tela auditada. A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilégio. Antes do bloqueio, a Exploração Investiga'
+      bloqueio_atual:
+        passo: 2
+        tipo: 'Defasagem Editorial do Manual (Recurso Inexistente na Tela)'
+      curas_reaproveitadas:
+        - passo: 1
+          alvo: 'Configurações > Cadastros Auxiliares > Naturezas de Atos'
+          real: 'Configurações > Cadastros auxiliares > Natureza'
+          confirmada_ao_vivo: false
+          usada_como_dica: false
+      notas_editoriais_reconfirmadas: 0
+      notas_editoriais_nao_reconfirmadas: 0
   diagnostico_tela_att:
     passo: 2
-    capturado_em: '2026-11-18T02:57:34.530Z'
+    capturado_em: '2026-11-30T21:08:26.361Z'
     rota: '#/natureza'
     titulo_painel: 'OrionTN - Tabelionatos de Notas'
     em_modal: false
@@ -129,6 +144,16 @@ auditoria_ui:
     alvos_do_passo: ['Compra e Venda Pura', 'Procuração']
     correspondencias_sugeridas: []
     alvos_sem_correspondencia: ['Compra e Venda Pura', 'Procuração']
+    contexto_catalogo_nivel1:
+      id_tela: '089'
+      menu: 'Configurações > Cadastros auxiliares > Natureza'
+      rota: '#/natureza'
+      nivel: 2
+      estado_nivel2: 'explored'
+      abas: []
+      secoes: ['Natureza']
+      tabelas: ['Espécie', 'Natureza', 'Status', 'Informa livro e folha', 'Repetir livro e folhas', 'Imóvel', 'Comunicações']
+      alvos_ausentes_nivel2: ['Compra e Venda Pura', 'Procuração']
     sugestao_reescrita: 'Sugestão de reescrita: Compra e Venda Pura, Procuração não tem correspondente funcional nesta tela; avaliar a remoção do trecho ou confirmar com Produtos onde a função foi movida.'
     print_contexto: 'passo-02.png'
 ---
@@ -145,6 +170,8 @@ auditoria_ui:
 > * **Campos:** **Espécie**, **Natureza**, **Comunicação**, **Informa livro e folhas**, **Repetir livro e folhas**, **Inativos**, **totalPorPagina**.
 > * **Botões:** **Filtrar** (desabilitado), **Limpar**, **Adicionar**, **Voltar**.
 > * **Sem correspondência funcional na tela:** **Compra e Venda Pura**, **Procuração**.
+> * **Contexto do Catálogo Nível 2 (`089`, consultivo):** tela **Configurações > Cadastros auxiliares > Natureza** | tabelas: **Espécie**, **Natureza**, **Status**, **Informa livro e folha**, **Repetir livro e folhas**.
+> * **Ausentes em toda a tela (incluindo sub-estados L2):** **Compra e Venda Pura**, **Procuração** (candidatos fortes a remoção/renomeação no manual).
 > * Sugestão de reescrita: **Compra e Venda Pura**, **Procuração** não tem correspondente funcional nesta tela; avaliar a remoção do trecho ou confirmar com Produtos onde a função foi movida. O texto original do manual foi preservado nesta rotina.
 > * **Referência visual:** passo-02.png (tela exata no momento do bloqueio).
 
@@ -158,13 +185,14 @@ Por equívoco de configuração cadastral, a flag de obrigatoriedade de conferê
 * **Regra da Evidência Estrita:** O passo a passo abaixo é o texto original do manual, preservado sem nenhuma alteração.
 
 #### Passo a passo (texto original preservado):
-1. Acesse o menu **Configurações > Cadastros Auxiliares > Naturezas de Atos**.
+1. Acesse o menu **Configurações > Cadastros auxiliares > Natureza**.
    [aqui vai a print "passo-01.png"]
    > [!NOTE] **Demarcações na print:** (1) **Configurações** · (2) **Cadastros auxiliares** · (3) **Natureza**
-   > [!NOTE] **Divergência de caminho de menu (Auto-Cura de Rota):** O manual documentava o caminho **"Configurações > Cadastros Auxiliares > Naturezas de Atos"**, porém na versão atual do Orion TN a tela fica em **"Configurações > Cadastros auxiliares > Natureza"** (confiança: 90% — Equivalência canônica "Configurações > Cadastros Auxiliares > Naturezas de Atos" -> "Configurações > Cadastros auxiliares > Natureza": "Natureza" é o único irmão em Cadastros auxiliares com o radical natureza (tela #/natureza: Espécie, Natureza, Comunicação)). O texto do manual não foi alterado.
+   > [!NOTE] **Tela sem dados (Evidência de Tela):** mensagem da tela: "Não existem protocolo cadastrados.".
 2. Localize a natureza jurídica do ato que está bloqueado (ex.: **Compra e Venda Pura** ou **Procuração**).
    [aqui vai a print "passo-02.png"]
    > [!WARNING] **Alvo sem evidência na tela:** O manual cita **"Compra e Venda Pura"**, que não foi localizado na tela auditada do Orion TN. O texto do manual não foi alterado; revisar o nome do elemento.
+   > [!NOTE] **Tela sem dados (Evidência de Tela):** mensagem da tela: "Não existem protocolo cadastrados.".
    > [!WARNING] **Bloqueio de auditoria neste passo:** Alvo(s) citados no manual sem evidência na tela auditada: "Compra e Venda Pura"
 3. Clique em **Editar** e acesse a aba **Obrigações e Parâmetros Fiscais**.
 4. Desmarque o checkbox **Exigir Comprovante de ITCMD na Conclusão do Protocolo**.
@@ -178,4 +206,4 @@ Por equívoco de configuração cadastral, a flag de obrigatoriedade de conferê
 * **Ambiente:** Produtos (homologacao interna Siplan) → Produtos (homologacao interna Siplan)
 * **Status:** [ATT] atualizacao_editorial → [ATT] atualizacao_editorial
 * **Bloqueio anterior:** passo não registrado — Defasagem Editorial do Manual (Recurso Inexistente na Tela): No passo 2, o manual cita "Compra e Venda Pura", que não foi localizado na tela auditada. A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilégio. Antes do bloqueio, a Exploração Investiga → **mantido** (agora: passo 2, Defasagem Editorial do Manual (Recurso Inexistente na Tela))
-* **Cura reaproveitada (passo 1):** "Configurações > Cadastros Auxiliares > Naturezas de Atos" → "Configurações > Cadastros auxiliares > Natureza" — reconfirmada ao vivo nesta execução (medida de novo pelo próprio motor, sem depender da dica)
+* **Cura reaproveitada (passo 1):** "Configurações > Cadastros Auxiliares > Naturezas de Atos" → "Configurações > Cadastros auxiliares > Natureza" — não reconfirmada nesta execução (a dica não foi usada)

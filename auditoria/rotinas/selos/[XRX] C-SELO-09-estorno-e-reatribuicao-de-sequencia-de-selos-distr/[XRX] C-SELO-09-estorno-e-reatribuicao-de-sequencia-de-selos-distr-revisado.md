@@ -4,11 +4,11 @@ titulo: 'Estorno e Reatribuição de Sequência de Selos Distribuídos Incorreta
 modulo: selos
 secao: C
 auditoria_ui:
-  data_execucao: '2026-11-26'
+  data_execucao: '2026-11-30'
   status: dependencia_cruzada_rotina
   review_tags: ['XRX']
   carga: read_only
-  worker_id: 'worker-3'
+  worker_id: 'worker-4'
   versao_homologacao: 'WildFly 22 / Orion 06.04.01'
   ambiente: 'Produtos (homologacao interna Siplan)'
   tipo_bloqueio: 'Dependência Cruzada de Rotina'
@@ -91,6 +91,23 @@ auditoria_ui:
         tipo: 'Dependência Cruzada de Rotina'
       notas_editoriais_reconfirmadas: 0
       notas_editoriais_nao_reconfirmadas: 0
+    - data: '2026-11-30'
+      ambiente_anterior: 'Produtos (homologacao interna Siplan)'
+      ambiente_atual: 'Produtos (homologacao interna Siplan)'
+      status_anterior: 'dependencia_cruzada_rotina'
+      tags_anteriores: ['XRX']
+      status_atual: 'dependencia_cruzada_rotina'
+      tags_atuais: ['XRX']
+      bloqueio_superado: false
+      bloqueio_anterior:
+        passo: 5
+        tipo: 'Dependência Cruzada de Rotina'
+        motivo: 'No passo 5, a tela está sem dados (grade com 12 coluna(s) visível(is) (Produto, Portador, Distribuído por, Data, Série, Seq. Inicial) e 0 linhas de dados; controles inativos: "Filtrar" (Preencha os campos obrigatórios para efetuar a busca)). Não existe botão Adicionar/Novo na tela. Outra rotina do s'
+      bloqueio_atual:
+        passo: 5
+        tipo: 'Dependência Cruzada de Rotina'
+      notas_editoriais_reconfirmadas: 0
+      notas_editoriais_nao_reconfirmadas: 0
 ---
 
 > [!CAUTION]
@@ -136,5 +153,5 @@ No Orion Estoque, os lotes de selos são entregues em pacotes sequenciais numera
 
 #### Evolução da Reauditoria
 * **Ambiente:** Produtos (homologacao interna Siplan) → Produtos (homologacao interna Siplan)
-* **Status:** [ATT] atualizacao_editorial → [XRX] dependencia_cruzada_rotina
-* **Bloqueio anterior:** passo 1 — Defasagem Editorial do Manual (Recurso Inexistente na Tela): No passo 1, o manual cita "Orion Estoque", que não foram localizados na tela auditada (nenhum dos elementos citados). A conta "marcus" é um perfil administrativo pleno (marcus) e a aplicação não marca o elemento como bloqueado ou oculto para o perfil; não é insuficiência de privilégio. A Exploração  → **superado** (agora: passo 5, Dependência Cruzada de Rotina)
+* **Status:** [XRX] dependencia_cruzada_rotina → [XRX] dependencia_cruzada_rotina
+* **Bloqueio anterior:** passo 5 — Dependência Cruzada de Rotina: No passo 5, a tela está sem dados (grade com 12 coluna(s) visível(is) (Produto, Portador, Distribuído por, Data, Série, Seq. Inicial) e 0 linhas de dados; controles inativos: "Filtrar" (Preencha os campos obrigatórios para efetuar a busca)). Não existe botão Adicionar/Novo na tela. Outra rotina do s → **mantido** (agora: passo 5, Dependência Cruzada de Rotina)

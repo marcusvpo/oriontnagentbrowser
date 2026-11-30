@@ -4,12 +4,18 @@ titulo: 'Desbloqueio para Emissão de Certidão sobre Protocolo com Status de At
 modulo: certidoes
 secao: C
 auditoria_ui:
-  data_execucao: '2026-11-18'
+  data_execucao: '2026-11-30'
   status: validado_com_ajustes
   carga: read_only
-  worker_id: 'worker-1'
+  worker_id: 'worker-3'
   versao_homologacao: 'WildFly 22 / Orion 06.04.01'
   ambiente: 'Produtos (homologacao interna Siplan)'
+  contexto_pressuposto:
+    entidade: 'protocolo'
+    passo: 2
+    aberto: true
+    rota: '#/protocolo/cadastrar'
+    motivo: 'a sessão já estava na tela de um protocolo'
   prints_geradas: 7
   dry_run_mutations: true
   sessao_usuario: 'marcus'
@@ -23,14 +29,14 @@ auditoria_ui:
         camada: menu_path_resolution
         confianca: 0.9
         texto_alterado: true
-        evidencia: 'menu-tree | [data-orion-audit-menu-mmwmo3s0y2ryvgs-18] | x=535, y=67, 183x21'
+        evidencia: 'menu-tree | [data-orion-audit-menu-mmx3pl5n85k569h-18] | x=503, y=67, 183x21'
       - passo: 5
         alvo_documentado: 'Certidões > Novo Pedido de Certidão'
         elemento_real: 'Notas > Nova certidão e serviço'
         camada: menu_path_resolution
         confianca: 0.9
         texto_alterado: true
-        evidencia: 'menu-tree | [data-orion-audit-menu-mmwmobzg76v9c7b-23] | x=504, y=128, 183x21'
+        evidencia: 'menu-tree | [data-orion-audit-menu-mmx3pssrwas2cin-23] | x=504, y=128, 183x21'
   historico_reauditoria:
     - data: '2026-11-18'
       ambiente_anterior: 'não registrado (anterior ao ADR-025)'
@@ -54,6 +60,27 @@ auditoria_ui:
       notas_editoriais_reconfirmadas: 0
       notas_editoriais_nao_reconfirmadas: 0
     - data: '2026-11-18'
+      ambiente_anterior: 'Produtos (homologacao interna Siplan)'
+      ambiente_atual: 'Produtos (homologacao interna Siplan)'
+      status_anterior: 'validado_com_ajustes'
+      tags_anteriores: []
+      status_atual: 'validado_com_ajustes'
+      tags_atuais: []
+      bloqueio_superado: null
+      curas_reaproveitadas:
+        - passo: 1
+          alvo: 'Notas > Protocolo'
+          real: 'Notas > Protocolos'
+          confirmada_ao_vivo: true
+          usada_como_dica: true
+        - passo: 5
+          alvo: 'Certidões > Novo Pedido de Certidão'
+          real: 'Notas > Nova certidão e serviço'
+          confirmada_ao_vivo: true
+          usada_como_dica: false
+      notas_editoriais_reconfirmadas: 0
+      notas_editoriais_nao_reconfirmadas: 0
+    - data: '2026-11-30'
       ambiente_anterior: 'Produtos (homologacao interna Siplan)'
       ambiente_atual: 'Produtos (homologacao interna Siplan)'
       status_anterior: 'validado_com_ajustes'
@@ -98,6 +125,7 @@ Para resguardar a fé pública, o motor de certidões bloqueia a emissão direta
    [aqui vai a print "passo-05.png"]
    > [!NOTE] **Demarcações na print:** (1) **Notas** · (2) **Nova certidão e serviço**
    > [!NOTE] **Divergência de caminho de menu (Auto-Cura de Rota):** O manual documentava o caminho **"Certidões > Novo Pedido de Certidão"**, porém na versão atual do Orion TN a tela fica em **"Notas > Nova certidão e serviço"** (confiança: 90% — Equivalência canônica "Certidões > Novo Pedido de Certidão" -> "Notas > Nova certidão e serviço": o módulo raiz "Certidões" foi absorvido por "Notas"; "Nova certidão e serviço" é o único item de criação de pedido de certidão).
+   > [!TIP] **Ajuda da tela — "Total das custas":** "Para visualizar o total de cada taxa passe o mouse sobre o campo"
 6. O sistema liberará o pedido e, na geração do inteiro teor, incluirá automaticamente a nota de rerratificação no rodapé.
    [aqui vai a print "passo-06.png"]
 7. Conclua a emissão e a selagem da certidão.
