@@ -1,6 +1,6 @@
 # Relatório de Triagem — Fases 2 e 3 (Orion TN 6.0)
 
-> Gerado em 2026-11-30 22:20 (UTC) por `node scripts/generate-triage-report.mjs` — **somente leitura**: nenhum relatório de rotina, print ou cache foi alterado. Fonte: `auditoria/rotinas/**/*-revisado.md` (frontmatter `auditoria_ui`) e, para o comparativo "Antes", o commit `HEAD`.
+> Gerado em 2026-12-01 02:14 (UTC) por `node scripts/generate-triage-report.mjs` — **somente leitura**: nenhum relatório de rotina, print ou cache foi alterado. Fonte: `auditoria/rotinas/**/*-revisado.md` (frontmatter `auditoria_ui`) e, para o comparativo "Antes", o commit `HEAD`.
 > Escopo: **168 rotinas** — Fase 2 (`acesso` + `config`, 50) e Fase 3 (`firmas`, `selos`, `livros`, `certidoes`, `centrais`, 118). Fora do escopo: D-1.1, D-1.19, D-2.6, M-30.0, M-48.0, M-5.0, M-64.0, M-65.0, M-7.0, R-19.0, R-35.0, C-FIN-01, C-FIN-02, C-FIN-03, C-FIN-05, C-FIN-06, C-FIN-07, C-FIN-08, C-FIN-09, C-FIN-10, C-FIN-11, C-FIN-12, C-FIN-13, C-FIN-14, D-1.11, D-1.12, D-1.13, D-1.14, D-1.15, D-1.16, D-1.17, D-1.18, D-1.2, D-1.20, D-1.21, D-1.22, D-1.23, D-1.3, D-1.4, D-1.5, D-1.6, D-1.7, D-1.8, D-2.1, D-2.10, D-2.11, D-2.12, D-2.13, D-2.2, D-2.3, D-2.5, D-2.8, D-2.9, D-3.13, D-3.4, D-3.49, D-3.50, D-3.53, D-3.54, D-3.55, D-3.57, D-3.58, D-3.59, D-3.61, D-3.62, D-3.63, D-3.64, D-3.65, D-3.66, D-3.67, D-3.68, D-3.69, D-3.73, D-3.76, D-7.0, M-14.4, M-16.11, M-16.9, M-17.0, M-2.0, M-31.0, M-33.1, M-33.2, M-33.3, M-4.0, M-49.0, M-53.0, M-6.0, C-FIN-04, D-1.10, D-1.9, D-3.5, D-3.7, D-3.72, R-31.0, D-2.14, D-3.10, D-3.17, D-3.18, M-1.0, M-18.0, M-3.0, R-29.0, V-2.3.3, V-2.4.3, R-37.0, R-38.0, R-37.1, R-6.0, V-2.2.1, C-GERAL-01, C-GERAL-02, C-GERAL-03, C-GERAL-04, C-GERAL-05, C-GERAL-07, M-14.3, M-19.0, M-20.0, M-21.0, M-23.0, M-27.0, M-29.0, M-29.2, M-32.1, M-32.3, R-1.0, R-1.5, R-1.7, R-24.0, C-GERAL-06, C-GERAL-09, M-58.0, C-GERAL-08, M-14.0, V-2.4.2, V-2.4.4, D-3.33, M-37.0, M-38.0, M-39.0, M-51.0, R-34.0, V-1.1.2, V-1.1.3, V-3.4.2, V-3.4.3, V-3.4.4, V-4.4.2, V-5.1.5, V-6.1.3, V-6.1.5, V-6.2.2, V-7.0.5, C-ATOS-01, C-ATOS-02, C-ATOS-03, C-ATOS-04, C-ATOS-06, C-ATOS-07, C-ATOS-08, C-MINUTA-02, C-MINUTA-03, C-MINUTA-04, C-MINUTA-05, C-MINUTA-06, D-1.24, D-3.1, D-3.12, D-3.19, D-3.20, D-3.21, D-3.22, D-3.23, D-3.24, D-3.25, D-3.26, D-3.28, D-3.30, D-3.31, D-3.32, D-3.34, D-3.36, D-3.38, D-3.39, D-3.40, D-3.44, D-3.46, D-3.47, D-3.48, D-3.52, D-3.56, D-3.70, D-3.71, D-3.74, D-6.0, M-16.12, M-16.3, M-44.0, M-46.0, M-47.0, M-51.1, M-51.2, M-51.5, M-59.0, R-13.0, R-14.1, R-15.0, R-28.0, R-8.0, R-9.0, V-1.1.1, V-3.1.1, V-3.1.2, V-3.1.4, V-3.2.4, V-3.2.5, V-3.2.7, V-3.4.1, V-4.1.1, V-4.1.3, V-4.2.2, V-4.3.1, V-4.3.3, V-4.3.4, V-4.3.6, V-4.4.1, V-4.4.3, V-4.4.4, V-4.4.5, V-5.1.1, V-5.1.2, V-5.1.3, V-5.1.4, V-5.1.6, V-5.2.1, V-5.2.2, V-6.2.1, V-6.2.4, V-7.0.1, V-7.0.2, V-7.0.3, V-7.1.1, V-7.1.2, V-7.3.1, V-7.3.3, V-7.4.1, V-7.5.1, V-7.5.2, V-7.5.4, V-7.6.1, V-7.6.2, V-7.7.1, V-7.7.2, V-7.7.3, V-7.8.1, V-7.8.2, V-7.8.3, D-3.8, V-4.2.4, V-4.2.5, V-7.4.3, C-ATOS-05, C-MINUTA-01, D-3.37, D-3.42, D-3.43, D-3.45, D-3.51, D-5.0, D-8.0, M-45.0, M-51.4, M-52.0, M-56.0, M-57.0, R-1.2, R-1.3, R-12.0, R-14.0, R-14.2, R-33.0, R-5.0, R-7.0, V-2.4.1, V-3.2.1, V-3.2.2, V-3.2.3, V-3.2.6, V-3.4.5, V-4.1.2, V-4.1.5, V-4.2.1, V-4.2.3, V-4.3.2, V-4.3.5, V-6.1.1, V-6.1.2, V-6.1.4, V-7.1.3, V-7.2.2, V-7.2.3, V-7.2.4 (módulo `caixa, comunicacao, geral, notas`).
 > Uma rotina pode ter várias tags (`[ATT][CCC]`): ela conta em cada categoria, por isso a soma das colunas pode exceder o total.
 
@@ -11,13 +11,13 @@
 | Categoria | Fase 2 | Fase 3 | Total |
 |---|---:|---:|---:|
 | **Rotinas no escopo** | 50 | 118 | 168 |
-| Validadas (sem tag) | 13 | 18 | 31 |
+| Validadas (sem tag) | 13 | 17 | 30 |
 | `[ATT]` — atualização editorial (inclui multi-tag) | 26 | 63 | 89 |
-| `[XRX]` — dependência cruzada (inclui multi-tag) | 0 | 29 | 29 |
+| `[XRX]` — dependência cruzada (inclui multi-tag) | 0 | 30 | 30 |
 | `[DDD]` — dados/ambiente/hardware | 11 | 7 | 18 |
 | `[CCC]` — etapa externa (inclui multi-tag) | 0 | 4 | 4 |
 
-Só uma tag (sem combinações): `[ATT]` 87 · `[XRX]` 28 · `[DDD]` 18 · `[CCC]` 1.
+Só uma tag (sem combinações): `[ATT]` 87 · `[XRX]` 29 · `[DDD]` 18 · `[CCC]` 1.
 
 ### 1.2 Por módulo
 
@@ -27,7 +27,7 @@ Só uma tag (sem combinações): `[ATT]` 87 · `[XRX]` 28 · `[DDD]` 18 · `[CCC
 | config | 2 | 40 | 12 | 18 | 0 | 10 | 0 |
 | firmas | 3 | 36 | 8 | 16 | 9 | 3 | 0 |
 | selos | 3 | 24 | 4 | 9 | 9 | 2 | 0 |
-| livros | 3 | 20 | 1 | 14 | 5 | 0 | 0 |
+| livros | 3 | 20 | 0 | 14 | 6 | 0 | 0 |
 | certidoes | 3 | 15 | 3 | 11 | 1 | 0 | 0 |
 | centrais | 3 | 23 | 2 | 13 | 5 | 2 | 4 |
 
@@ -716,7 +716,7 @@ A tela abriu, mas o elemento citado não existe nela. A tabela lista o que **exi
 
 </details>
 
-## 3. Mapa de encadeamento das rotinas `[XRX]` (29)
+## 3. Mapa de encadeamento das rotinas `[XRX]` (30)
 
 Cada rotina depende de outra que **cria o registro/estado** de que ela precisa. Execute a produtora antes e reaudite a consumidora. A coluna "Situação da produtora" mostra se a cadeia já está destravada.
 
@@ -729,6 +729,7 @@ Cada rotina depende de outra que **cria o registro/estado** de que ela precisa. 
 | C-CENTRAL-12 | Localização e Rastreamento de Erros Estruturais no Arquivo… | **D-3.19** (Criar Protocolo de Nota); **D-3.23** (Gerar Recibo de Protocolo); **D-3.22** (Registrar Custas do Protocolo) | D-3.19: [ATT] (cadeia bloqueada); D-3.23: [ATT] (cadeia bloqueada); D-3.22: [ATT] (cadeia bloqueada) | O manual trabalha sobre um protocolo que precisa existir antes (criado em outra rotina) e o alvo do passo 7 não estava na tela. Rotinas que o criam: D-3.19 — Criar Protocolo de Nota; D-3.23… |
 | C-FIRMA-04 | Unificação e Bloqueio de Cartões de Assinatura Abertos em D… | **D-3.3** (Cadastrar Cartão de Assinatura); **M-9.0** (Abertura Rápida de Cartão de Assinatura no Balcão…); **V-CCA.3.3** (Cadastro Rápido e Edição de Cartão de Assinatura…) | D-3.3: [ATT] (cadeia bloqueada); M-9.0: [ATT] (cadeia bloqueada); V-CCA.3.3: validada (pronta para executar) | No passo 3, a tela está sem dados (grade com 8 coluna(s) visível(is) (Nº Cartão, Nome, Nome Social, CPF ou CIN, NFS, Data digitação) e 0 linhas de dados; mensagem da tela: "Não existem prot… |
 | C-LIVRO-01 | Procedimento de Inutilização e Declaração de Folha Sem Efei… | **D-3.60** (Cadastrar Livro para Consumo); **D-3.41** (Gerar Livro a partir de Minuta) | D-3.60: [ATT] (cadeia bloqueada); D-3.41: [ATT] (cadeia bloqueada) | No passo 4, a tela está sem dados (grade com 9 coluna(s) visível(is) (Tipo, Sigla, Nº Livro, Página atual, Lado atual, Posiçao atual) e 0 linhas de dados; mensagem da tela: "Não existem pro… |
+| C-LIVRO-02 | Reabertura Administrativa de Livro Notarial Encerrado Prema… | **D-3.60** (Cadastrar Livro para Consumo); **D-3.41** (Gerar Livro a partir de Minuta) | D-3.60: [ATT] (cadeia bloqueada); D-3.41: [ATT] (cadeia bloqueada) | No passo 1, a tela está sem dados (grade com 9 coluna(s) visível(is) (Tipo, Sigla, Nº Livro, Página atual, Lado atual, Posiçao atual) e 0 linhas de dados; controles inativos: "Filtrar" (Pre… |
 | C-LIVRO-03 | Otimização de Paginação do Traslado e Redução de Laudas Res… | **D-3.19** (Criar Protocolo de Nota); **D-3.23** (Gerar Recibo de Protocolo); **D-3.22** (Registrar Custas do Protocolo) | D-3.19: [ATT] (cadeia bloqueada); D-3.23: [ATT] (cadeia bloqueada); D-3.22: [ATT] (cadeia bloqueada) | O manual trabalha sobre um protocolo que precisa existir antes (criado em outra rotina) e o alvo do passo 2 não estava na tela. Rotinas que o criam: D-3.19 — Criar Protocolo de Nota; D-3.23… |
 | C-LIVRO-06 | Correção de Duplicidade de Complementos de Livro e Folha em… | **D-3.60** (Cadastrar Livro para Consumo); **D-3.41** (Gerar Livro a partir de Minuta) | D-3.60: [ATT] (cadeia bloqueada); D-3.41: [ATT] (cadeia bloqueada) | No passo 4, a tela está sem dados (grade com 10 coluna(s) visível(is) (Protocolo, Nº Recibo, Livro, Folha inicial, Folha final, Escrevente) e 0 linhas de dados; controles inativos: "Filtrar… |
 | C-SELO-02 | Tratamento de Duplicidade de Selos Digitais por Instabilida… | **D-3.19** (Criar Protocolo de Nota); **D-3.23** (Gerar Recibo de Protocolo); **D-3.22** (Registrar Custas do Protocolo) | D-3.19: [ATT] (cadeia bloqueada); D-3.23: [ATT] (cadeia bloqueada); D-3.22: [ATT] (cadeia bloqueada) | O manual trabalha sobre um protocolo que precisa existir antes (criado em outra rotina) e o alvo do passo 1 não estava na tela. Rotinas que o criam: D-3.19 — Criar Protocolo de Nota; D-3.23… |
@@ -752,7 +753,7 @@ Cada rotina depende de outra que **cria o registro/estado** de que ela precisa. 
 | V-CCA.3.1 | Geração e Gerenciamento de Selo Digital (Automático e Manua… | **D-3.3** (Cadastrar Cartão de Assinatura); **M-9.0** (Abertura Rápida de Cartão de Assinatura no Balcão…); **V-CCA.3.3** (Cadastro Rápido e Edição de Cartão de Assinatura…) | D-3.3: [ATT] (cadeia bloqueada); M-9.0: [ATT] (cadeia bloqueada); V-CCA.3.3: validada (pronta para executar) | No passo 4, a tela está sem dados (grade com 4 coluna(s) visível(is) (Arquivo, Data, Tipo, Tamanho) e 0 linhas de dados; mensagem da tela: "Não existem protocolo cadastrados."; controles in… |
 | V-CCA.3.2 | Impressão da Ficha do Cartão de Assinatura e Destinação de… | **D-3.3** (Cadastrar Cartão de Assinatura); **M-9.0** (Abertura Rápida de Cartão de Assinatura no Balcão…); **V-CCA.3.3** (Cadastro Rápido e Edição de Cartão de Assinatura…) | D-3.3: [ATT] (cadeia bloqueada); M-9.0: [ATT] (cadeia bloqueada); V-CCA.3.3: validada (pronta para executar) | No passo 2, a tela está sem dados (grade com 8 coluna(s) visível(is) (Nº Cartão, Nome, Nome Social, CPF ou CIN, NFS, Data digitação) e 0 linhas de dados; mensagem da tela: "Não existem prot… |
 
-Resumo: **4** consumidora(s) com todas as produtoras validadas (podem ser reauditadas após executar a produtora); **25** com produtora também sinalizada (resolver a produtora primeiro); **0** dependem de rotina de fase futura (ex.: criação de protocolo no módulo Notas, Fase 5) — só destravam quando essa fase for auditada ou o registro for criado manualmente; **0** sem produtora identificada.
+Resumo: **4** consumidora(s) com todas as produtoras validadas (podem ser reauditadas após executar a produtora); **26** com produtora também sinalizada (resolver a produtora primeiro); **0** dependem de rotina de fase futura (ex.: criação de protocolo no módulo Notas, Fase 5) — só destravam quando essa fase for auditada ou o registro for criado manualmente; **0** sem produtora identificada.
 
 ## 4. Rotinas `[DDD]` (18)
 
