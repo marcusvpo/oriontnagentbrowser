@@ -3,19 +3,22 @@
   "output": {
     "filePath": ".repomix-output/02c-motor-periferia-e-scripts.md",
     "style": "markdown",
-    "headerText": "ORION TN - Super-Contexto (Parte 4/5): periferia do motor de auditoria (todo auditoria/src fora das Partes 2/5 e 3/5, sem testes, sem manifestos de dados e sem scripts legados/exploratorios) + scripts/ ativos (Python Antigravity, build_kb, upload para o Drive). Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
+    "headerText": "ORION TN - Super-Contexto (Parte 4/5): periferia do motor de auditoria COMPACTADA (repomix compress: assinaturas, tipos e estrutura; todo auditoria/src fora das Partes 2/5 e 3/5, sem testes, sem manifestos de dados e sem scripts legados) + scripts/ ativos (Python Antigravity, build_kb, upload para o Drive) + padroes tecnicos (.agents/memory/standards) e skills. Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
     "fileSummary": true,
     "directoryStructure": true,
-    "removeComments": false,
+    "removeComments": true,
     "removeEmptyLines": true,
-    "showLineNumbers": false
+    "showLineNumbers": false,
+    "compress": true
   },
   "include": [
     "auditoria/src/**/*.ts",
     "scripts/**/*.mjs",
     "scripts/**/*.js",
     "scripts/**/*.py",
-    "scripts/antigravity-worker/requirements.txt"
+    "scripts/antigravity-worker/requirements.txt",
+    ".agents/memory/standards/**/*.md",
+    ".agents/skills/**/*.md"
   ],
   "ignore": {
     "useGitignore": true,
@@ -50,11 +53,6 @@
       "auditoria/src/seed-human-reviews.ts",
       "auditoria/src/types.ts",
       "auditoria/src/menu-path.ts",
-      "auditoria/src/menu-catalog.ts",
-      "auditoria/src/__tests__/adr037-canonical-menu-catalog.test.ts",
-      "auditoria/src/audit-menu-coherence.ts",
-      "auditoria/src/__tests__/adr037-menu-integration.test.ts",
-      "auditoria/src/__tests__/adr037-menu-coherence-audit.test.ts",
       "auditoria/src/capture-all-menu-prints.ts",
       "auditoria/src/manifests/**",
       "auditoria/src/__tests__/**",
@@ -78,6 +76,7 @@
       "scripts/sync_openai_vector_store.py",
       "scripts/antigravity-worker/test_sdk_worker.py",
       "**/*.test.ts",
+      ".agents/memory/standards/guia_comandos_claude_antigravity.md",
       "**/node_modules/**",
       "**/dist/**",
       "**/build/**",

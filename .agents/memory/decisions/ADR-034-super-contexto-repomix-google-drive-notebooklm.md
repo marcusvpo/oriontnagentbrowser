@@ -87,3 +87,17 @@ Medição após o rebalanceamento: 558 k (01), 495 k (02a), 464 k (02b), 485 k (
 **Validador (`scripts/upload-to-drive.mjs --check`).** `types.ts` deixou de ser exceção e tem dono único (02b); todo `auditoria/src/*.ts` pertence a exatamente 1 pacote **ou** a `LEGACY_EXCLUDED` (que precisa estar no `ignore` do 02c e fora de 02a/02b); 02c deve ignorar `manifests/**`; o 01 não pode incluir arquivos de `auditoria/src/` nem de `auditoria/supabase/`. O aviso preventivo passou de 90% para 82% do teto.
 
 **Verificação.** `npm run pack:context`, `npm run check:context`, `node --check scripts/upload-to-drive.mjs` e `tsc --noEmit` (auditoria) com código 0; nenhum pacote ≥ 450.000 caracteres. Nenhum arquivo de código foi alterado ou apagado.
+
+---
+
+## Adendo de 2026-12-10: rebalanceamento por compactação (CI vermelho desde 2026-11-27)
+
+**Problema.** O workflow `Sync NotebookLM Context` falhava desde 2026-11-27 (catálogo de telas das ADR-038 a 040, ADR-041 a 045): 01 = 586.008, 02a = 575.775, 02c = 855.876 e 03 = 848.083 caracteres (acima de 570.000). Somente sem comentários o motor já passava de 3 × 570.000: mover arquivos não bastava.
+
+**Decisão (sem 6º Google Doc, sem secret novo):**
+- **01:** só `CLAUDE.md` + `.agents/memory/decisions/**` (as ADRs guardam o racional que os comentários removidos traziam).
+- **02a / 02b:** código integral com `output.removeComments: true`. `menu-catalog.ts` (02a) e `audit-menu-coherence.ts` (02b) voltam à periferia.
+- **02c:** `output.compress: true` (assinaturas, tipos e estrutura via tree-sitter) + `removeComments`, e recebe `.agents/memory/standards/**` (exceto `guia_comandos_claude_antigravity.md`) e `.agents/skills/**`.
+- **03:** Console + `api/_lib/sdCore.ts`/`sdApi.ts` com `removeComments`; **todas as suítes de teste** (motor e Console, `**/*.test.ts(x)`) saem do contexto e continuam no GitHub. Rótulo do pacote: "03 Console".
+
+**Medição (`npm run check:context`):** 01 = 443.929 (78%), 02a = 455.655 (80%), 02b = 408.788 (72%), 02c = 316.405 (56%), 03 = 417.852 (73%). Arquivo novo em `auditoria/src` continua caindo no 02c (compactado, com folga). Se 02a/02b passarem de ~467.000, mover o arquivo menos central para o 02c; o 6º Doc só é necessário quando a soma compactada não couber.

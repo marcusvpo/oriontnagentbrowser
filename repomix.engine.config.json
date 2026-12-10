@@ -3,10 +3,10 @@
   "output": {
     "filePath": ".repomix-output/02a-motor-nucleo.md",
     "style": "markdown",
-    "headerText": "ORION TN - Super-Contexto (Parte 2/5): nucleo do motor de auditoria (executor, SmartLocator, geometria DOM, browser, maquina de estado, RBAC, guarda de navegacao, compatibilidade semantica, sessao, escopo de modal). Operacao e contratos na Parte 3/5; periferia e scripts na Parte 4/5. Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
+    "headerText": "ORION TN - Super-Contexto (Parte 2/5): nucleo do motor de auditoria, codigo integral sem comentarios (executor, SmartLocator, geometria DOM, browser, maquina de estado, RBAC, guarda de navegacao, compatibilidade semantica, sessao, escopo de modal, caminho de menu). Racional das decisoes nas ADRs (Parte 1/5). Operacao e contratos na Parte 3/5; periferia compactada e scripts na Parte 4/5. Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
     "fileSummary": true,
     "directoryStructure": true,
-    "removeComments": false,
+    "removeComments": true,
     "removeEmptyLines": true,
     "showLineNumbers": false
   },
@@ -21,9 +21,7 @@
     "auditoria/src/semantic-compatibility.ts",
     "auditoria/src/auth.ts",
     "auditoria/src/modal-scope.ts",
-    "auditoria/src/menu-path.ts",
-    "auditoria/src/menu-catalog.ts",
-    "auditoria/src/__tests__/adr037-canonical-menu-catalog.test.ts"
+    "auditoria/src/menu-path.ts"
   ],
   "ignore": {
     "useGitignore": true,

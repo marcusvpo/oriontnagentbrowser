@@ -16,6 +16,8 @@ export default defineConfig(({ command, mode }) => {
     server: {
       host: "::",
       port: 8080,
+      // ADR-044: `src/types/sd.ts` reexporta `../api/_lib/sdCore.ts` (fonte única com a API)
+      fs: { allow: [".."] },
     },
     resolve: {
       alias: {

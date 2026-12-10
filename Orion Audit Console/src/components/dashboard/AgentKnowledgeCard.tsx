@@ -73,7 +73,7 @@ export function AgentKnowledgeCard({ curadoria, onOpenExport }: Props) {
               ? `Exportar ${curadoria.totalRevisoesPendentes} revisão(ões) p/ agente`
               : "Exportar revisões"}
           </Button>
-          <Link to="/revisoes" className="t-link t-body-s icon-inline" style={{ justifyContent: "center" }}>
+          <Link to="/tecnico/revisoes" className="t-link t-body-s icon-inline" style={{ justifyContent: "center" }}>
             <Flag size={13} strokeWidth={1.5} /> Abrir Central de Revisões & Lotes
           </Link>
         </div>

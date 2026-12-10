@@ -65,7 +65,7 @@ export function CurationPipelineCard({ curadoria, totalRotinas }: Props) {
             return (
               <Link
                 key={stage}
-                to="/rotinas"
+                to="/tecnico/rotinas"
                 search={search}
                 className={`curation-stage-card ${meta.toneClass}`}
                 data-stage={stage}

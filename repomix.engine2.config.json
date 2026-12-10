@@ -3,10 +3,10 @@
   "output": {
     "filePath": ".repomix-output/02b-motor-operacao.md",
     "style": "markdown",
-    "headerText": "ORION TN - Super-Contexto (Parte 3/5): operacao do motor de auditoria (API server, MCP, sync Supabase, invariantes, relatorio, CLI, exportadores, daemon, worker pool, RAG de revisoes, consultor [ATT], Firmas, seed de revisoes) + contratos (types.ts, phase3-types.ts) e migrations SQL. Nucleo na Parte 2/5; periferia e scripts na Parte 4/5. Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
+    "headerText": "ORION TN - Super-Contexto (Parte 3/5): operacao do motor de auditoria, codigo integral sem comentarios (API server, MCP, sync Supabase, invariantes, relatorio, CLI, exportadores, daemon, worker pool, RAG de revisoes, consultor [ATT], Firmas, seed de revisoes) + contratos (types.ts, phase3-types.ts) e migrations SQL. Nucleo na Parte 2/5; periferia compactada e scripts na Parte 4/5. Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
     "fileSummary": true,
     "directoryStructure": true,
-    "removeComments": false,
+    "removeComments": true,
     "removeEmptyLines": true,
     "showLineNumbers": false
   },
@@ -28,9 +28,6 @@
     "auditoria/src/step-scope.ts",
     "auditoria/src/supabase.ts",
     "auditoria/src/seed-human-reviews.ts",
-    "auditoria/src/audit-menu-coherence.ts",
-    "auditoria/src/__tests__/adr037-menu-integration.test.ts",
-    "auditoria/src/__tests__/adr037-menu-coherence-audit.test.ts",
     "auditoria/src/types.ts",
     "auditoria/src/manifests/phase3-types.ts",
     "auditoria/supabase/**/*.sql"

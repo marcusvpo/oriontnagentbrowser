@@ -5,7 +5,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { API_BASE_URL, CONTRACTS_VERSION, USE_MOCK } from "@/services/api";
 import { useRealtimeStatus } from "@/hooks/useSupabaseRealtime";
 
-export const Route = createFileRoute("/configuracoes")({
+export const Route = createFileRoute("/tecnico/configuracoes")({
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -27,7 +27,7 @@ function Configuracoes() {
   const apiDisplay = API_BASE_URL ? API_BASE_URL : "Mesmo domínio (/api · Vercel Serverless)";
 
   return (
-    <AppShell crumbs={[{ label: "Painel", to: "/" }, { label: "Configurações" }]}>
+    <AppShell crumbs={[{ label: "Painel técnico", to: "/tecnico" }, { label: "Configurações" }]}>
       <div className="page-head">
         <div className="page-head-text">
           <span className="t-overline">Somente leitura</span>

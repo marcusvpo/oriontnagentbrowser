@@ -47,7 +47,7 @@ const BUNDLES = [
   { key: 'engine', label: '02a Motor (nucleo)', file: '.repomix-output/02a-motor-nucleo.md', envVar: 'GDRIVE_FILE_ID_ENGINE', config: 'repomix.engine.config.json' },
   { key: 'engine2', label: '02b Motor (operacao)', file: '.repomix-output/02b-motor-operacao.md', envVar: 'GDRIVE_FILE_ID_ENGINE_2', config: 'repomix.engine2.config.json' },
   { key: 'engine3', label: '02c Motor (periferia) + scripts', file: '.repomix-output/02c-motor-periferia-e-scripts.md', envVar: 'GDRIVE_FILE_ID_ENGINE_3', config: 'repomix.engine3.config.json' },
-  { key: 'console', label: '03 Console e testes', file: '.repomix-output/03-console-e-testes.md', envVar: 'GDRIVE_FILE_ID_CONSOLE', config: 'repomix.console.config.json' },
+  { key: 'console', label: '03 Console', file: '.repomix-output/03-console-e-testes.md', envVar: 'GDRIVE_FILE_ID_CONSOLE', config: 'repomix.console.config.json' },
 ];
 
 const checkOnly = process.argv.includes('--check');

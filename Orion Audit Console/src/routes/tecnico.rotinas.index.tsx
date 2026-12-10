@@ -13,7 +13,7 @@ import { api } from "@/services/api";
 import { triggerTextDownload } from "@/lib/download";
 import { toast } from "@/lib/toast";
 
-export const Route = createFileRoute("/rotinas/")({
+export const Route = createFileRoute("/tecnico/rotinas/")({
   validateSearch: validateRotinasSearch,
   head: () => ({
     meta: [
@@ -36,7 +36,7 @@ export const EXPLORER_SEARCH_KEY = "orion.explorer.search";
 
 function Rotinas() {
   const search = Route.useSearch();
-  const navigate = useNavigate({ from: "/rotinas/" });
+  const navigate = useNavigate({ from: "/tecnico/rotinas/" });
   const query = useMemo(() => toListQuery(search, PAGE_SIZE), [search]);
   const { data, isLoading, isFetching, error } = useRotinas(query);
 
@@ -56,7 +56,7 @@ function Rotinas() {
   const nextPending = async () => {
     const all = await api.listRotinas({ ...query, page: 1, pageSize: 500 });
     const next = all.data.find((r) => r.statusGovernanca !== "aprovada");
-    if (next) navigate({ to: "/rotinas/$id", params: { id: next.id } });
+    if (next) navigate({ to: "/tecnico/rotinas/$id", params: { id: next.id } });
     else toast.error("Tudo aprovado", "Todas as rotinas neste filtro já estão aprovadas para a Base KB.");
   };
 
@@ -206,7 +206,7 @@ function Rotinas() {
   ];
 
   return (
-    <AppShell crumbs={[{ label: "Painel", to: "/" }, { label: "Rotinas" }]}>
+    <AppShell crumbs={[{ label: "Painel técnico", to: "/tecnico" }, { label: "Rotinas" }]}>
       <div className="page-head">
         <div className="page-head-text">
           <span className="t-overline">Explorador de curadoria</span>

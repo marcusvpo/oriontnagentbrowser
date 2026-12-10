@@ -17,7 +17,7 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
   useEffect(() => setSel(0), [q]);
   useEffect(() => { if (!open) setQ(""); }, [open]);
 
-  const go = (id: string) => { onClose(); navigate({ to: "/rotinas/$id", params: { id } }); };
+  const go = (id: string) => { onClose(); navigate({ to: "/tecnico/rotinas/$id", params: { id } }); };
 
   return (
     <Modal open={open} onClose={onClose} title="Buscar rotina">

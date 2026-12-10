@@ -989,6 +989,23 @@ const server = http.createServer(async (req, res) => {
     });
 
   try {
+    // ADR-044: Atualização de Rotinas pelo SD — mesmo módulo da API serverless (sem duplicar lógica).
+    if (pathname.startsWith('/api/sd/')) {
+      const sdModuleUrl = new URL('../../api/_lib/sdApi.ts', import.meta.url).href;
+      const { handleSdApiRequest } = (await import(sdModuleUrl)) as {
+        handleSdApiRequest: (ctx: Record<string, unknown>) => Promise<boolean>;
+      };
+      await handleSdApiRequest({
+        req,
+        method: req.method || 'GET',
+        pathname,
+        supabase: getSupabaseAdmin,
+        readBody,
+        sendJson,
+      });
+      return;
+    }
+
     // 1. Fallback local para mídia (caso algum arquivo local ainda seja referenciado via /api/media)
     if (pathname.startsWith('/api/media/rotinas/')) {
       const parts = pathname.replace('/api/media/rotinas/', '').split('/');
@@ -1727,9 +1744,29 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (isDirectExecution) {
-  server.listen(PORT, HOST, () => {
-    console.log(`🚀 API Servidor (Supabase) ativo em http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
-  });
+  // ADR-045: o navegador resolve `localhost` para `::1` (IPv6) primeiro. Escutar só em
+  // `0.0.0.0` (IPv4) deixava o Console com ERR_CONNECTION_REFUSED enquanto o curl
+  // (que cai para IPv4) respondia 200. `::` é dual-stack: atende IPv6 e IPv4.
+  const listen = (host: string, fallback?: string) => {
+    server.once('error', (err: NodeJS.ErrnoException) => {
+      if (fallback && (err.code === 'EAFNOSUPPORT' || err.code === 'EADDRNOTAVAIL')) {
+        listen(fallback);
+        return;
+      }
+      if (err.code === 'EADDRINUSE') {
+        console.error(`\n✗ A porta ${PORT} já está em uso: outra API do Orion (ou outro programa) já está rodando.`);
+        console.error('  Feche o terminal antigo do `npm run dev` ou finalize o processo e rode de novo.');
+        console.error(`  Para descobrir quem usa a porta: netstat -ano | findstr :${PORT}\n`);
+        process.exit(1);
+      }
+      throw err;
+    });
+    server.listen({ port: PORT, host, ipv6Only: false }, () => {
+      console.log(`🚀 API Servidor (Supabase) ativo em http://localhost:${PORT} (escutando em ${host})`);
+    });
+  };
+  if (process.env.API_HOST) listen(HOST);
+  else listen('::', '0.0.0.0');
 }
 
 export { server };

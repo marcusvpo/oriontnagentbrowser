@@ -26,6 +26,16 @@ const client = spawn(npmCmd, ['run', 'dev'], {
   shell: true,
 });
 
+server.on('exit', (code) => {
+  if (code && code !== 0) {
+    console.error('\n====================================================');
+    console.error('  ✗ A API local (porta 3333) parou ao iniciar.');
+    console.error('  O Console vai abrir, mas não carrega as rotinas.');
+    console.error('  Veja o erro acima, corrija e rode `npm run dev` de novo.');
+    console.error('====================================================\n');
+  }
+});
+
 function cleanup() {
   console.log('\nEncerrando servidores...');
   server.kill('SIGINT');

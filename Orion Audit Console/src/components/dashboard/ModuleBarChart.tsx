@@ -11,7 +11,7 @@ export function ModuleBarChart({ data }: { data: Array<{ modulo: Modulo; total: 
       <div className="chart-box">
         <ResponsiveContainer>
           <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}
-            onClick={(e) => { const m = e?.activeLabel; if (m) navigate({ to: "/rotinas", search: { modulo: String(m) } }); }}>
+            onClick={(e) => { const m = e?.activeLabel; if (m) navigate({ to: "/tecnico/rotinas", search: { modulo: String(m) } }); }}>
             <XAxis dataKey="modulo" tick={axisTick} axisLine={{ stroke: "var(--color-filament)" }} tickLine={false} interval={0} angle={-30} textAnchor="end" height={48} />
             <YAxis tick={axisTick} axisLine={false} tickLine={false} />
             <RTooltip {...chartTooltip} />

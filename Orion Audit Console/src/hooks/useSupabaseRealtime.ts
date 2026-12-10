@@ -41,6 +41,7 @@ export function createRealtimeInvalidator(queryClient: QueryClient, debounceMs =
   let timer: ReturnType<typeof setTimeout> | null = null;
   const pendingRoutineIds = new Set<string>();
   let needsReviews = false;
+  let needsSd = false;
 
   const flush = () => {
     timer = null;
@@ -49,8 +50,13 @@ export function createRealtimeInvalidator(queryClient: QueryClient, debounceMs =
       needsReviews = false;
       void queryClient.invalidateQueries({ queryKey: ["revisoes"] });
     }
+    if (needsSd) {
+      needsSd = false;
+      void queryClient.invalidateQueries({ queryKey: ["sd", "rotinas"] });
+    }
     for (const id of pendingRoutineIds) {
       void queryClient.invalidateQueries({ queryKey: ["rotina", id] });
+      void queryClient.invalidateQueries({ queryKey: ["sd", "rotina", id] });
     }
     pendingRoutineIds.clear();
   };
@@ -60,6 +66,7 @@ export function createRealtimeInvalidator(queryClient: QueryClient, debounceMs =
       const routineId = extractChangedRoutineId(table, payload);
       if (routineId) pendingRoutineIds.add(routineId);
       if (table === "routine_reviews" || table === "review_export_batches") needsReviews = true;
+      if (table === "routine_sd_updates" || table === "routine_sd_log") needsSd = true;
       if (timer) clearTimeout(timer);
       timer = setTimeout(flush, debounceMs);
     },
@@ -92,6 +99,9 @@ export function useSupabaseRealtime() {
       "governance_events",
       "routine_reviews",
       "review_export_batches",
+      // ADR-044: trabalho do Service Desk ao vivo entre colaboradores
+      "routine_sd_updates",
+      "routine_sd_log",
     ] as const;
 
     let channel = supabase.channel("orion-audit-realtime");

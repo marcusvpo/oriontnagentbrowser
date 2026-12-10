@@ -25,7 +25,7 @@ export function PhaseSplitCards({ phases }: { phases: PhaseStats[] }) {
             <span className="t-body-s dim">{p.titulo} — {p.auditadas} auditadas</span>
             <div className="row" aria-label={`Contadores da Fase ${p.fase}`}>
               {cells(p.fase, p).map((c) => (
-                <Link key={c.key} to="/rotinas" search={c.search} className="tag-filter-link" aria-label={`Fase ${p.fase}: ${c.label} ${c.n}`}>
+                <Link key={c.key} to="/tecnico/rotinas" search={c.search} className="tag-filter-link" aria-label={`Fase ${p.fase}: ${c.label} ${c.n}`}>
                   <Badge status={c.key === "ok" ? "passed" : c.key === "ddd" ? "failed" : c.key === "att" || c.key === "adj" ? "warning" : "neutral"} hideDot>
                     {c.label} {c.n}
                   </Badge>

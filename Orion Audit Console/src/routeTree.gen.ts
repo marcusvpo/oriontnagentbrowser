@@ -11,11 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
-import { Route as RevisoesRouteImport } from './routes/revisoes'
+import { Route as EquipeRouteImport } from './routes/equipe'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as RotinasIndexRouteImport } from './routes/rotinas.index'
 import { Route as RotinasIdRouteImport } from './routes/rotinas.$id'
+import { Route as TecnicoIndexRouteImport } from './routes/tecnico.index'
+import { Route as TecnicoConfiguracoesRouteImport } from './routes/tecnico.configuracoes'
+import { Route as TecnicoRevisoesRouteImport } from './routes/tecnico.revisoes'
 import { Route as Char91__componentChar93PreviewSplatRouteImport } from './routes/[__component].preview.$'
 import { Route as Char91__mockupChar93PreviewSplatRouteImport } from './routes/[__mockup].preview.$'
+import { Route as AdminRotinaIdRouteImport } from './routes/admin.rotina.$id'
+import { Route as TecnicoRotinasIndexRouteImport } from './routes/tecnico.rotinas.index'
+import { Route as TecnicoRotinasIdRouteImport } from './routes/tecnico.rotinas.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,9 +34,14 @@ const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
   path: '/configuracoes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RevisoesRoute = RevisoesRouteImport.update({
-  id: '/revisoes',
-  path: '/revisoes',
+const EquipeRoute = EquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RotinasIndexRoute = RotinasIndexRouteImport.update({
@@ -40,6 +52,21 @@ const RotinasIndexRoute = RotinasIndexRouteImport.update({
 const RotinasIdRoute = RotinasIdRouteImport.update({
   id: '/rotinas/$id',
   path: '/rotinas/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicoIndexRoute = TecnicoIndexRouteImport.update({
+  id: '/tecnico/',
+  path: '/tecnico/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicoConfiguracoesRoute = TecnicoConfiguracoesRouteImport.update({
+  id: '/tecnico/configuracoes',
+  path: '/tecnico/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicoRevisoesRoute = TecnicoRevisoesRouteImport.update({
+  id: '/tecnico/revisoes',
+  path: '/tecnico/revisoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char91__componentChar93PreviewSplatRoute =
@@ -54,73 +81,137 @@ const Char91__mockupChar93PreviewSplatRoute =
     path: '/__mockup/preview/$',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminRotinaIdRoute = AdminRotinaIdRouteImport.update({
+  id: '/admin/rotina/$id',
+  path: '/admin/rotina/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicoRotinasIndexRoute = TecnicoRotinasIndexRouteImport.update({
+  id: '/tecnico/rotinas/',
+  path: '/tecnico/rotinas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicoRotinasIdRoute = TecnicoRotinasIdRouteImport.update({
+  id: '/tecnico/rotinas/$id',
+  path: '/tecnico/rotinas/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/configuracoes': typeof ConfiguracoesRoute
-  '/revisoes': typeof RevisoesRoute
+  '/equipe': typeof EquipeRoute
   '/rotinas/$id': typeof RotinasIdRoute
+  '/tecnico/configuracoes': typeof TecnicoConfiguracoesRoute
+  '/tecnico/revisoes': typeof TecnicoRevisoesRoute
+  '/admin/': typeof AdminIndexRoute
   '/rotinas/': typeof RotinasIndexRoute
+  '/tecnico/': typeof TecnicoIndexRoute
   '/__component/preview/$': typeof Char91__componentChar93PreviewSplatRoute
   '/__mockup/preview/$': typeof Char91__mockupChar93PreviewSplatRoute
+  '/admin/rotina/$id': typeof AdminRotinaIdRoute
+  '/tecnico/rotinas/$id': typeof TecnicoRotinasIdRoute
+  '/tecnico/rotinas/': typeof TecnicoRotinasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/configuracoes': typeof ConfiguracoesRoute
-  '/revisoes': typeof RevisoesRoute
+  '/equipe': typeof EquipeRoute
   '/rotinas/$id': typeof RotinasIdRoute
+  '/tecnico/configuracoes': typeof TecnicoConfiguracoesRoute
+  '/tecnico/revisoes': typeof TecnicoRevisoesRoute
+  '/admin': typeof AdminIndexRoute
   '/rotinas': typeof RotinasIndexRoute
+  '/tecnico': typeof TecnicoIndexRoute
   '/__component/preview/$': typeof Char91__componentChar93PreviewSplatRoute
   '/__mockup/preview/$': typeof Char91__mockupChar93PreviewSplatRoute
+  '/admin/rotina/$id': typeof AdminRotinaIdRoute
+  '/tecnico/rotinas/$id': typeof TecnicoRotinasIdRoute
+  '/tecnico/rotinas': typeof TecnicoRotinasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/configuracoes': typeof ConfiguracoesRoute
-  '/revisoes': typeof RevisoesRoute
+  '/equipe': typeof EquipeRoute
   '/rotinas/$id': typeof RotinasIdRoute
+  '/tecnico/configuracoes': typeof TecnicoConfiguracoesRoute
+  '/tecnico/revisoes': typeof TecnicoRevisoesRoute
+  '/admin/': typeof AdminIndexRoute
   '/rotinas/': typeof RotinasIndexRoute
+  '/tecnico/': typeof TecnicoIndexRoute
   '/__component/preview/$': typeof Char91__componentChar93PreviewSplatRoute
   '/__mockup/preview/$': typeof Char91__mockupChar93PreviewSplatRoute
+  '/admin/rotina/$id': typeof AdminRotinaIdRoute
+  '/tecnico/rotinas/$id': typeof TecnicoRotinasIdRoute
+  '/tecnico/rotinas/': typeof TecnicoRotinasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/configuracoes'
-    | '/revisoes'
+    | '/equipe'
     | '/rotinas/$id'
+    | '/tecnico/configuracoes'
+    | '/tecnico/revisoes'
+    | '/admin/'
     | '/rotinas/'
+    | '/tecnico/'
     | '/__component/preview/$'
     | '/__mockup/preview/$'
+    | '/admin/rotina/$id'
+    | '/tecnico/rotinas/$id'
+    | '/tecnico/rotinas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/configuracoes'
-    | '/revisoes'
+    | '/equipe'
     | '/rotinas/$id'
+    | '/tecnico/configuracoes'
+    | '/tecnico/revisoes'
+    | '/admin'
     | '/rotinas'
+    | '/tecnico'
     | '/__component/preview/$'
     | '/__mockup/preview/$'
+    | '/admin/rotina/$id'
+    | '/tecnico/rotinas/$id'
+    | '/tecnico/rotinas'
   id:
     | '__root__'
     | '/'
     | '/configuracoes'
-    | '/revisoes'
+    | '/equipe'
     | '/rotinas/$id'
+    | '/tecnico/configuracoes'
+    | '/tecnico/revisoes'
+    | '/admin/'
     | '/rotinas/'
+    | '/tecnico/'
     | '/__component/preview/$'
     | '/__mockup/preview/$'
+    | '/admin/rotina/$id'
+    | '/tecnico/rotinas/$id'
+    | '/tecnico/rotinas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
-  RevisoesRoute: typeof RevisoesRoute
+  EquipeRoute: typeof EquipeRoute
   RotinasIdRoute: typeof RotinasIdRoute
+  TecnicoConfiguracoesRoute: typeof TecnicoConfiguracoesRoute
+  TecnicoRevisoesRoute: typeof TecnicoRevisoesRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   RotinasIndexRoute: typeof RotinasIndexRoute
+  TecnicoIndexRoute: typeof TecnicoIndexRoute
   Char91__componentChar93PreviewSplatRoute: typeof Char91__componentChar93PreviewSplatRoute
   Char91__mockupChar93PreviewSplatRoute: typeof Char91__mockupChar93PreviewSplatRoute
+  AdminRotinaIdRoute: typeof AdminRotinaIdRoute
+  TecnicoRotinasIdRoute: typeof TecnicoRotinasIdRoute
+  TecnicoRotinasIndexRoute: typeof TecnicoRotinasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -139,11 +230,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfiguracoesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/revisoes': {
-      id: '/revisoes'
-      path: '/revisoes'
-      fullPath: '/revisoes'
-      preLoaderRoute: typeof RevisoesRouteImport
+    '/equipe': {
+      id: '/equipe'
+      path: '/equipe'
+      fullPath: '/equipe'
+      preLoaderRoute: typeof EquipeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rotinas/': {
@@ -160,6 +258,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RotinasIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tecnico/': {
+      id: '/tecnico/'
+      path: '/tecnico'
+      fullPath: '/tecnico/'
+      preLoaderRoute: typeof TecnicoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecnico/configuracoes': {
+      id: '/tecnico/configuracoes'
+      path: '/tecnico/configuracoes'
+      fullPath: '/tecnico/configuracoes'
+      preLoaderRoute: typeof TecnicoConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecnico/revisoes': {
+      id: '/tecnico/revisoes'
+      path: '/tecnico/revisoes'
+      fullPath: '/tecnico/revisoes'
+      preLoaderRoute: typeof TecnicoRevisoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/__component/preview/$': {
       id: '/__component/preview/$'
       path: '/__component/preview/$'
@@ -174,18 +293,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91__mockupChar93PreviewSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/rotina/$id': {
+      id: '/admin/rotina/$id'
+      path: '/admin/rotina/$id'
+      fullPath: '/admin/rotina/$id'
+      preLoaderRoute: typeof AdminRotinaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecnico/rotinas/': {
+      id: '/tecnico/rotinas/'
+      path: '/tecnico/rotinas'
+      fullPath: '/tecnico/rotinas/'
+      preLoaderRoute: typeof TecnicoRotinasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecnico/rotinas/$id': {
+      id: '/tecnico/rotinas/$id'
+      path: '/tecnico/rotinas/$id'
+      fullPath: '/tecnico/rotinas/$id'
+      preLoaderRoute: typeof TecnicoRotinasIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
-  RevisoesRoute: RevisoesRoute,
+  EquipeRoute: EquipeRoute,
   RotinasIdRoute: RotinasIdRoute,
+  TecnicoConfiguracoesRoute: TecnicoConfiguracoesRoute,
+  TecnicoRevisoesRoute: TecnicoRevisoesRoute,
+  AdminIndexRoute: AdminIndexRoute,
   RotinasIndexRoute: RotinasIndexRoute,
+  TecnicoIndexRoute: TecnicoIndexRoute,
   Char91__componentChar93PreviewSplatRoute:
     Char91__componentChar93PreviewSplatRoute,
   Char91__mockupChar93PreviewSplatRoute: Char91__mockupChar93PreviewSplatRoute,
+  AdminRotinaIdRoute: AdminRotinaIdRoute,
+  TecnicoRotinasIdRoute: TecnicoRotinasIdRoute,
+  TecnicoRotinasIndexRoute: TecnicoRotinasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

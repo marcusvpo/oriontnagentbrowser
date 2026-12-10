@@ -22,7 +22,7 @@ import { MODULO_LABEL } from "@/lib/status";
 import { toast } from "@/lib/toast";
 import type { Modulo, ReviewCategory, ReviewStatus, RoutineReviewItem } from "@/types/api";
 
-export const Route = createFileRoute("/revisoes")({
+export const Route = createFileRoute("/tecnico/revisoes")({
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -107,7 +107,7 @@ function RevisoesPage() {
   };
 
   return (
-    <AppShell crumbs={[{ label: "Painel", to: "/" }, { label: "Revisões & Exportação" }]}>
+    <AppShell crumbs={[{ label: "Painel técnico", to: "/tecnico" }, { label: "Revisões & Exportação" }]}>
       <div className="page-head">
         <div className="page-head-text">
           <span className="t-overline">Calibragem & Geração de Conhecimento</span>
@@ -287,7 +287,7 @@ function RevisoesPage() {
                   )}
                   <div className="row">
                     {b.routineIds.map((rid) => (
-                      <Link key={rid} to="/rotinas/$id" params={{ id: rid }} className="link-plain">
+                      <Link key={rid} to="/tecnico/rotinas/$id" params={{ id: rid }} className="link-plain">
                         <span className="chip t-mono">{rid}</span>
                       </Link>
                     ))}

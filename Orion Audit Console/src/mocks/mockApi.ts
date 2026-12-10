@@ -22,6 +22,19 @@ import type {
 import { ApiError } from "@/services/api";
 import { deriveCurationStage, isReviewState, reviewPrefix, tagsOfSummary } from "@/lib/status";
 import { buildRotinas } from "./rotinas.mock";
+import {
+  LOG_ACTION,
+  aggregateCollaborators,
+  nextStatus,
+  summarizeChange,
+  validateSavePayload,
+  type SdAdminResponse,
+  type SdDetailResponse,
+  type SdListResponse,
+  type SdLogItem,
+  type SdSavePayload,
+  type SdUpdate,
+} from "@/types/sd";
 import { baseStats } from "./stats.mock";
 
 let store: Map<string, RoutineDetail> | null = null;
@@ -601,4 +614,114 @@ export const mockApi = {
       reviewIds: batch.reviewIds,
     };
   },
+
+  // ADR-044: Atualização de Rotinas pelo Service Desk (memória local do modo mock)
+  async sdListRotinas(): Promise<SdListResponse> {
+    await delay();
+    const titles = new Map<string, string>();
+    const rotinas = [...db().values()].map((r) => {
+      const s = r.summary;
+      titles.set(s.id, s.titulo);
+      const u = sdUpdates.get(s.id);
+      return {
+        id: s.id,
+        titulo: s.titulo,
+        modulo: s.modulo,
+        secao: s.secao,
+        fase: s.fase,
+        statusAuditoria: s.statusAuditoria,
+        reviewTags: tagsOfSummary(s),
+        totalPassos: s.totalPassos,
+        sdStatus: u ? u.status : ("a_atualizar" as const),
+        atualizadoPor: u?.atualizadoPor,
+        atualizadoEm: u?.atualizadoEm,
+        concluidoPor: u?.status === "atualizada" ? u.concluidoPor : undefined,
+        concluidoEm: u?.status === "atualizada" ? u.concluidoEm : undefined,
+        colaboradores: u?.colaboradores ?? [],
+      };
+    });
+    return clone({
+      rotinas,
+      colaboradores: aggregateCollaborators([...sdUpdates.values()], sdLog),
+      atividade: sdLog.slice(0, 40).map((l) => ({ ...l, rotinaTitulo: titles.get(l.routineId) })),
+    });
+  },
+
+  async sdAdmin(): Promise<SdAdminResponse> {
+    const list = await mockApi.sdListRotinas();
+    const meta = new Map(list.rotinas.map((r) => [r.id, r]));
+    return {
+      rotinas: list.rotinas.map((r) => ({ ...r, versao: sdUpdates.get(r.id)?.versao ?? 0, iniciadoPor: sdUpdates.get(r.id)?.iniciadoPor, iniciadoEm: sdUpdates.get(r.id)?.iniciadoEm })),
+      colaboradores: list.colaboradores,
+      historico: clone(sdLog).map((l) => ({ ...l, rotinaTitulo: meta.get(l.routineId)?.titulo, rotinaModulo: meta.get(l.routineId)?.modulo })),
+      geradoEm: now(),
+    };
+  },
+
+  async sdGetRotina(id: string): Promise<SdDetailResponse> {
+    await delay();
+    get(id);
+    return clone({ atualizacao: sdUpdates.get(id) ?? null, historico: sdLog.filter((l) => l.routineId === id) });
+  },
+
+  async sdSalvarRotina(id: string, payload: SdSavePayload): Promise<SdDetailResponse> {
+    await delay();
+    get(id);
+    const parsed = validateSavePayload(payload as unknown as Record<string, unknown>);
+    if (!parsed.ok) throw new ApiError(422, "validation", parsed.message);
+    const p = parsed.value;
+    const current = sdUpdates.get(id) ?? null;
+    if ((current?.versao ?? 0) !== p.baseVersao) {
+      throw new ApiError(
+        409,
+        "conflict",
+        `${current?.atualizadoPor ?? "Outra pessoa"} salvou uma versão mais nova desta rotina enquanto você editava.`,
+        current ? { atualizadoPor: current.atualizadoPor, atualizadoEm: current.atualizadoEm, versao: current.versao } : undefined,
+      );
+    }
+    const t = now();
+    const next: SdUpdate = {
+      routineId: id,
+      status: nextStatus(current?.status ?? "a_atualizar", p.acao),
+      descricao: p.descricao,
+      passos: p.passos,
+      observacoes: p.observacoes,
+      colaboradores: Array.from(new Set([...(current?.colaboradores ?? []), p.autor])),
+      iniciadoPor: current?.iniciadoPor ?? p.autor,
+      iniciadoEm: current?.iniciadoEm ?? t,
+      atualizadoPor: p.autor,
+      atualizadoEm: t,
+      concluidoPor: p.acao === "concluir" ? p.autor : p.acao === "reabrir" ? undefined : current?.concluidoPor,
+      concluidoEm: p.acao === "concluir" ? t : p.acao === "reabrir" ? undefined : current?.concluidoEm,
+      versao: (current?.versao ?? 0) + 1,
+    };
+    sdUpdates.set(id, next);
+    const change = summarizeChange(current, next);
+    sdLog.unshift({
+      id: ++sdLogSeq,
+      routineId: id,
+      acao: LOG_ACTION[p.acao],
+      autor: p.autor,
+      em: t,
+      versao: next.versao,
+      resumo:
+        p.acao === "concluir"
+          ? `Marcou como atualizada. ${current ? change : ""}`.trim()
+          : p.acao === "reabrir"
+            ? "Reabriu a rotina para novas edições."
+            : change,
+    });
+    return clone({ atualizacao: next, historico: sdLog.filter((l) => l.routineId === id) });
+  },
 };
+
+const sdUpdates = new Map<string, SdUpdate>();
+const sdLog: SdLogItem[] = [];
+let sdLogSeq = 0;
+
+/** Apenas para testes: zera a memória do SD no modo mock. */
+export function __resetSdMock() {
+  sdUpdates.clear();
+  sdLog.length = 0;
+  sdLogSeq = 0;
+}

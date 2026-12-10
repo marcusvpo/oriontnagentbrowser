@@ -41,7 +41,7 @@ import { estimateTokens, lintText } from "@/lib/lint";
 import { toast } from "@/lib/toast";
 import { ApiError } from "@/services/api";
 
-export const Route = createFileRoute("/rotinas/$id")({
+export const Route = createFileRoute("/tecnico/rotinas/$id")({
   head: ({ params }) => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -201,7 +201,7 @@ function Estudio() {
     );
   };
 
-  const crumbs = [{ label: "Painel", to: "/" }, { label: "Rotinas", to: "/rotinas" }, { label: id }];
+  const crumbs = [{ label: "Painel técnico", to: "/tecnico" }, { label: "Rotinas", to: "/tecnico/rotinas" }, { label: id }];
 
   if (error) {
     const nf = error instanceof ApiError && error.status === 404;
@@ -213,7 +213,7 @@ function Estudio() {
             title="Rotina não encontrada"
             description={`Não existe rotina com o ID ${id}.`}
             action={
-              <Link to="/rotinas">
+              <Link to="/tecnico/rotinas">
                 <Button>Voltar para Rotinas</Button>
               </Link>
             }

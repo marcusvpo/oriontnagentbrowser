@@ -6,6 +6,7 @@ import { Button, EmptyState } from "@/design-system/orion-audit-console---design
 import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
 
 import appCss from "../styles.css?url";
+import sdCss from "../sd.css?url";
 import themeCss from "../design-system/orion-audit-console---design-system-bdbb01/design-system/theme.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -13,8 +14,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Orion Audit Console" },
-      { name: "description", content: "Painel interno de revisão e aprovação de auditorias das rotinas do ERP notarial." },
+      { title: "Orion · Atualização de Rotinas" },
+      { name: "description", content: "Atualização colaborativa das rotinas do manual do Orion TN pelo Service Desk." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -24,6 +25,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: themeCss },
+      { rel: "stylesheet", href: sdCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -38,7 +40,7 @@ function NotFound() {
       icon={<FileQuestion size={24} strokeWidth={1.5} />}
       title="Página não encontrada"
       description="O endereço acessado não existe no Orion Audit Console."
-      action={<Link to="/"><Button>Voltar ao Dashboard</Button></Link>}
+      action={<Link to="/"><Button>Voltar ao início</Button></Link>}
     />
   );
 }

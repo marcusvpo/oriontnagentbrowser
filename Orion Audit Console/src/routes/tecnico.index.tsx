@@ -15,7 +15,7 @@ import { useRevisoes, useRotinas } from "@/hooks/useRotinas";
 import { isRealtimeConfigured } from "@/lib/supabase";
 import type { CurationStats } from "@/types/api";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/tecnico/")({
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -78,7 +78,7 @@ function Dashboard() {
             <Download size={15} strokeWidth={1.6} />
             {pendingReviews > 0 ? `Exportar revisões (${pendingReviews})` : "Exportar revisões"}
           </Button>
-          <Link to="/rotinas" search={{ estagio: "apoio_humano" }}>
+          <Link to="/tecnico/rotinas" search={{ estagio: "apoio_humano" }}>
             <Button variant="primary" size="lg">
               Iniciar validação <ArrowRight size={16} strokeWidth={1.5} />
             </Button>

@@ -18,14 +18,23 @@ import type {
   UpdateReviewPayload,
   UpdateReviewResponse,
 } from "@/types/api";
+import type { SdAdminResponse, SdDetailResponse, SdListResponse, SdSavePayload } from "@/types/sd";
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
-export const API_BASE_URL =
+/**
+ * ADR-045: `localhost` vira `127.0.0.1`. O navegador tenta `::1` (IPv6) primeiro e uma API
+ * que só escuta em IPv4 recusa a conexão; o endereço IPv4 explícito funciona nos dois casos.
+ */
+export function normalizeApiBase(base: string): string {
+  return base.replace(/^(https?:\/\/)localhost(?=[:/]|$)/i, "$1127.0.0.1");
+}
+export const API_BASE_URL = normalizeApiBase(
   import.meta.env.VITE_API_BASE_URL !== undefined
     ? import.meta.env.VITE_API_BASE_URL
     : import.meta.env.PROD
       ? ""
-      : "http://localhost:3333";
+      : "http://localhost:3333",
+);
 export const CONTRACTS_VERSION = "2026.11-v3";
 
 export class ApiError extends Error {
@@ -129,6 +138,12 @@ const realApi = {
       "GET",
       `/api/revisoes/lotes/${enc(batchId)}/download${formato ? `?formato=${formato}` : ""}`,
     ),
+  // ADR-044: Atualização de Rotinas pelo Service Desk
+  sdListRotinas: () => request<SdListResponse>("GET", "/api/sd/rotinas"),
+  sdAdmin: () => request<SdAdminResponse>("GET", "/api/sd/admin"),
+  sdGetRotina: (id: string) => request<SdDetailResponse>("GET", `/api/sd/rotinas/${enc(id)}`),
+  sdSalvarRotina: (id: string, payload: SdSavePayload) =>
+    request<SdDetailResponse>("PUT", `/api/sd/rotinas/${enc(id)}`, payload),
 };
 
 type Api = typeof realApi;
@@ -159,4 +174,9 @@ export const api: Api = {
     USE_MOCK
       ? (await mock()).downloadLoteRevisoes(batchId, fmt)
       : realApi.downloadLoteRevisoes(batchId, fmt),
+  sdListRotinas: async () => (USE_MOCK ? (await mock()).sdListRotinas() : realApi.sdListRotinas()),
+  sdAdmin: async () => (USE_MOCK ? (await mock()).sdAdmin() : realApi.sdAdmin()),
+  sdGetRotina: async (id) => (USE_MOCK ? (await mock()).sdGetRotina(id) : realApi.sdGetRotina(id)),
+  sdSalvarRotina: async (id, p) =>
+    USE_MOCK ? (await mock()).sdSalvarRotina(id, p) : realApi.sdSalvarRotina(id, p),
 };

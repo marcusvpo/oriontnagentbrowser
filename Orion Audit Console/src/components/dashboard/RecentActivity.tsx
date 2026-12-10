@@ -45,7 +45,7 @@ export function RecentActivity({ events }: { events: Array<GovernanceEvent & { r
                 </span>
                 <div className="stack-1">
                   <div className="row">
-                    <Link to="/rotinas/$id" params={{ id: e.rotinaId }} className="link-plain t-mono">
+                    <Link to="/tecnico/rotinas/$id" params={{ id: e.rotinaId }} className="link-plain t-mono">
                       {e.rotinaId}
                     </Link>
                     <span className="t-body-s">{m.label}</span>

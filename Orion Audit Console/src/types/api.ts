@@ -320,6 +320,8 @@ export interface GovernanceEvent {
 export interface RoutineDetail {
   summary: RoutineSummary;
   original: ParsedRoutine;             // manual original da base
+  /** ADR-044: descrição do manual original, sem a revisão do motor */
+  descricaoOriginal?: string;
   report: AuditRoutineReport | null;   // null se nao_auditada
   auditoriaUi: AuditoriaUiFrontmatter | null;
   steps: StepView[];

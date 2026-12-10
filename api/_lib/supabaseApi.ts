@@ -15,6 +15,7 @@ import {
   type ReviewIngestionState,
   type ReviewTag,
 } from './exportFormat.js';
+import { handleSdApiRequest } from './sdApi.js';
 
 type Row = Record<string, unknown>;
 
@@ -639,6 +640,7 @@ async function fetchRoutineDetail(id: string) {
       observacoes: asStrArr(rRow.observacoes),
       rawContent: asStr(rRow.markdown_original),
     },
+    descricaoOriginal: asStr(rRow.descricao_original),
     report:
       rRow.status_auditoria !== 'nao_auditada'
         ? {
@@ -814,6 +816,20 @@ export async function handleOrionAuditApiRequest(
   };
 
   try {
+    // ADR-044: Atualização de Rotinas pelo Service Desk (/api/sd/*)
+    if (
+      await handleSdApiRequest({
+        req,
+        method: req.method || 'GET',
+        pathname,
+        supabase: getSupabase,
+        readBody: () => readJsonBody(req),
+        sendJson,
+      })
+    ) {
+      return;
+    }
+
     // 1. GET /api/health
     if (req.method === 'GET' && pathname === '/api/health') {
       const supabase = getSupabase();

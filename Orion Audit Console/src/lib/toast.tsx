@@ -28,3 +28,18 @@ export function ToastViewport() {
     </div>
   );
 }
+
+/** Toasts no visual claro do modo simples (ADR-044). */
+export function SdToastViewport() {
+  const list = useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => items, () => EMPTY);
+  return (
+    <div className="sd-toast-wrap" aria-live="polite">
+      {list.map((i) => (
+        <div key={i.id} className={i.kind === "error" ? "sd-toast sd-toast--error" : "sd-toast"} role={i.kind === "error" ? "alert" : "status"}>
+          <strong>{i.title}</strong>
+          {i.text && <div style={{ opacity: 0.85, marginTop: 2 }}>{i.text}</div>}
+        </div>
+      ))}
+    </div>
+  );
+}

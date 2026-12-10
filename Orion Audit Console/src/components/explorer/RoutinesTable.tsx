@@ -47,13 +47,13 @@ export function RoutinesTable({ rows }: Props) {
                 <tr key={r.id} data-curation={curationAttr}>
                   <td>
                     <div className="stack-2 routine-title">
-                      <Link to="/rotinas/$id" params={{ id: r.id }} className="link-plain t-mono nowrap">
+                      <Link to="/tecnico/rotinas/$id" params={{ id: r.id }} className="link-plain t-mono nowrap">
                         {reviewTags.length > 0 && (
                           <span className="err">{reviewPrefix(r.statusAuditoria, reviewTags)}</span>
                         )}
                         {r.id}
                       </Link>
-                      <Link to="/rotinas/$id" params={{ id: r.id }} className="link-plain routine-title-link">
+                      <Link to="/tecnico/rotinas/$id" params={{ id: r.id }} className="link-plain routine-title-link">
                         {r.titulo}
                       </Link>
                       {(r.temVideo || revCount > 0) && (

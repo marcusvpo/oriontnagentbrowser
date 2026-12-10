@@ -57,7 +57,7 @@ export function StudioHeader({
         </div>
         <div className="row">
           {prevId ? (
-            <Link to="/rotinas/$id" params={{ id: prevId }} aria-label="Rotina anterior">
+            <Link to="/tecnico/rotinas/$id" params={{ id: prevId }} aria-label="Rotina anterior">
               <Button size="sm" iconOnly aria-label="Rotina anterior" tabIndex={-1}>
                 <ChevronLeft size={14} strokeWidth={1.5} />
               </Button>
@@ -68,7 +68,7 @@ export function StudioHeader({
             </Button>
           )}
           {nextId ? (
-            <Link to="/rotinas/$id" params={{ id: nextId }} aria-label="Próxima rotina">
+            <Link to="/tecnico/rotinas/$id" params={{ id: nextId }} aria-label="Próxima rotina">
               <Button size="sm" iconOnly aria-label="Próxima rotina" tabIndex={-1}>
                 <ChevronRight size={14} strokeWidth={1.5} />
               </Button>

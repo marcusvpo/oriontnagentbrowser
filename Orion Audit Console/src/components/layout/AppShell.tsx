@@ -28,10 +28,11 @@ export interface Crumb {
 }
 
 const NAV = [
-  { to: "/", label: "Painel", icon: LayoutDashboard, exact: true },
-  { to: "/rotinas", label: "Rotinas", icon: ListChecks, exact: false },
-  { to: "/revisoes", label: "Revisões", icon: Flag, exact: false },
-  { to: "/configuracoes", label: "Configurações", icon: Settings, exact: false },
+  { to: "/tecnico", label: "Painel técnico", icon: LayoutDashboard, exact: true },
+  { to: "/tecnico/rotinas", label: "Rotinas", icon: ListChecks, exact: false },
+  { to: "/tecnico/revisoes", label: "Revisões", icon: Flag, exact: false },
+  { to: "/tecnico/configuracoes", label: "Configurações", icon: Settings, exact: false },
+  { to: "/", label: "Voltar ao modo simples", icon: Telescope, exact: true },
 ] as const;
 
 function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
@@ -51,7 +52,7 @@ function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
   return (
     <aside className="app-sidebar" data-collapsed={collapsed} aria-label="Navegação principal">
       <div className="row-between">
-        <Link to="/" className="app-brand" aria-label="Orion Audit Console">
+        <Link to="/tecnico" className="app-brand" aria-label="Orion Audit Console">
           <span className="app-brand-mark">
             <Telescope size={20} strokeWidth={1.5} />
           </span>
@@ -72,7 +73,7 @@ function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
           >
             <n.icon size={16} strokeWidth={1.5} aria-hidden />
             <span className="app-hide-collapsed">{n.label}</span>
-            {n.to === "/revisoes" && pendingExportReviews > 0 && (
+            {n.to === "/tecnico/revisoes" && pendingExportReviews > 0 && (
               <span
                 className="app-nav-count app-hide-collapsed crimson"
                 title={`${pendingExportReviews} revisão(ões) pendente(s) de exportação para o agente`}
@@ -89,7 +90,7 @@ function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () 
           {PRESETS.map((p) => (
             <Link
               key={p.key}
-              to="/rotinas"
+              to="/tecnico/rotinas"
               search={p.search}
               activeOptions={{ includeSearch: true }}
               className="app-nav-link"

@@ -3,17 +3,18 @@
   "output": {
     "filePath": ".repomix-output/03-console-e-testes.md",
     "style": "markdown",
-    "headerText": "ORION TN - Super-Contexto (Parte 5/5): Orion Audit Console (React/TanStack, com testes) + suite de testes do motor (auditoria/src/__tests__). Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
+    "headerText": "ORION TN - Super-Contexto (Parte 5/5): Orion Audit Console (React/TanStack; modo simples do Service Desk, Painel do Gestor /admin e telas tecnicas /tecnico) + nucleo da API do SD (api/_lib/sdCore.ts, sdApi.ts), codigo integral sem comentarios. As suites de teste ficam fora do contexto (vivem no GitHub). Fonte: GitHub marcusvpo/oriontnagentbrowser (branch main).",
     "fileSummary": true,
     "directoryStructure": true,
-    "removeComments": false,
+    "removeComments": true,
     "removeEmptyLines": true,
     "showLineNumbers": false
   },
   "include": [
     "Orion Audit Console/src/**/*.ts",
     "Orion Audit Console/src/**/*.tsx",
-    "auditoria/src/__tests__/**/*.ts"
+    "api/_lib/sdCore.ts",
+    "api/_lib/sdApi.ts"
   ],
   "ignore": {
     "useGitignore": true,
@@ -26,6 +27,8 @@
       "Orion Audit Console/src/routes/*.preview.$.tsx",
       "Orion Audit Console/src/routeTree.gen.ts",
       "Orion Audit Console/src/.generated/**",
+      "**/*.test.ts",
+      "**/*.test.tsx",
       "**/node_modules/**",
       "**/dist/**",
       "**/build/**",
@@ -60,10 +63,7 @@
       "**/*.jpg",
       "**/*.ico",
       "**/*.pdf",
-      "**/*.zip",
-      "auditoria/src/__tests__/adr037-canonical-menu-catalog.test.ts",
-      "auditoria/src/__tests__/adr037-menu-integration.test.ts",
-      "auditoria/src/__tests__/adr037-menu-coherence-audit.test.ts"
+      "**/*.zip"
     ]
   },
   "security": {

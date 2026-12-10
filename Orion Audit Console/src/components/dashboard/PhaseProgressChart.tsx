@@ -33,7 +33,7 @@ export function PhaseProgressChart({
             const count = tagCounts?.[t] ?? 0;
             return (
               <Tooltip key={t} content={`${meta.label} (${count} rotinas, inclui multi-tag)`}>
-                <Link to="/rotinas" search={{ tag: t }} className="tag-filter-link" aria-label={`Filtrar por tag ${t}: ${count} rotinas`}>
+                <Link to="/tecnico/rotinas" search={{ tag: t }} className="tag-filter-link" aria-label={`Filtrar por tag ${t}: ${count} rotinas`}>
                   <Badge status={meta.tone} className={meta.extraClass} hideDot>
                     <Icon size={12} strokeWidth={1.5} aria-hidden />
                     {meta.shortLabel} {count}
@@ -50,7 +50,7 @@ export function PhaseProgressChart({
           const pct = (n: number) => `${(n / p.total) * 100}%`;
           const fase = p.fase === null ? "sem_fase" : String(p.fase);
           return (
-            <button key={fase} className="phase-row" onClick={() => navigate({ to: "/rotinas", search: isF6 ? { gov: "aprovada" } : { fase } })}
+            <button key={fase} className="phase-row" onClick={() => navigate({ to: "/tecnico/rotinas", search: isF6 ? { gov: "aprovada" } : { fase } })}
               aria-label={`${p.fase ? `Fase ${p.fase}` : "Sem fase"}: ${p.auditadas} de ${p.total}. Filtrar Explorador`}>
               <span className="stack-1">
                 <span className="t-label">{p.fase ? `Fase ${p.fase}` : "Sem fase"}</span>

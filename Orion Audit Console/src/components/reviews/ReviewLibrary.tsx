@@ -432,7 +432,7 @@ export function ReviewCardList({
                 <div className="row" style={{ flexWrap: "wrap" }}>
                   {showRoutineLink && (
                     <Link
-                      to="/rotinas/$id"
+                      to="/tecnico/rotinas/$id"
                       params={{ id: rev.routineId }}
                       className="link-plain t-mono crimson"
                     >
@@ -481,7 +481,7 @@ export function ReviewCardList({
 
               {showRoutineLink && (
                 <Link
-                  to="/rotinas/$id"
+                  to="/tecnico/rotinas/$id"
                   params={{ id: rev.routineId }}
                   className="link-plain t-h3"
                   style={{ fontSize: "var(--text-body)" }}
@@ -644,7 +644,7 @@ export function RoutineReviewsModal({
 
   const footer = (
     <>
-      <Link to="/revisoes" className="link-plain">
+      <Link to="/tecnico/revisoes" className="link-plain">
         <Button variant="ghost">Abrir biblioteca geral</Button>
       </Link>
       <Button
